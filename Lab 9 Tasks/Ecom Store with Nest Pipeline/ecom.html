@@ -62,43 +62,125 @@
           </div>
           <a class="btn btn-outline-dark btn-sm" href="cart.html">View cart</a>
         </div>
-        <div class="row g-4" id="product-grid">
-  <!-- Products will be injected here -->
-</div>
-<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
-<script>
-  async function loadProducts() {
-    try {
-      const res = await axios.get('http://localhost:3000/api/products');
-      const products = res.data;
-      const grid = document.getElementById('product-grid');
-      grid.innerHTML = products.map(p => {
-        const badge = p.badge ? `<span class="badge rounded-pill text-bg-light align-self-start mb-2">${p.badge}</span>` : '';
-        const rating = p.rating ? `<p class="text-warning small mb-2" aria-label="Rated ${p.rating} out of 5">★★★★★ <span class="text-secondary">${p.rating}</span></p>` : '';
-        return `
-          <div class="col-6 col-lg-3">
+        <div class="row g-4">      <div class="col-6 col-lg-3">
             <article class="card product-card h-100 border-0">
-              <div class="tw-h-48 tw-rounded-t-2xl tw-bg-gradient-to-br tw-from-indigo-300 tw-to-blue-500 tw-flex tw-items-center tw-justify-center tw-text-7xl">
-                ${p.emoji || ''}
-              </div>
+              <div class="tw-h-48 tw-rounded-t-2xl tw-bg-gradient-to-br tw-from-indigo-300 tw-to-blue-500 tw-flex tw-items-center tw-justify-center tw-text-7xl">🎧</div>
               <div class="card-body d-flex flex-column">
-                ${badge}
-                <h3 class="h6 fw-bold">${p.name}</h3>
-                ${rating}
+                <span class="badge rounded-pill text-bg-light align-self-start mb-2">Audio</span>
+                <h3 class="h6 fw-bold">Aurora Wireless Headphones</h3>
+                <p class="text-warning small mb-2" aria-label="Rated 4.8 out of 5">★★★★★ <span class="text-secondary">4.8</span></p>
                 <div class="d-flex align-items-center justify-content-between mt-auto pt-2">
-                  <span class="h5 mb-0">$${p.price}</span>
-                  <a class="btn btn-brand btn-sm px-3" href="cart.html#added-${p.id}">Add to cart</a>
+                  <span class="h5 mb-0">$129</span>
+                  <a class="btn btn-brand btn-sm px-3" href="cart.html#added-1">Add to cart</a>
                 </div>
               </div>
             </article>
-          </div>`;
-      }).join('');
-    } catch (e) {
-      console.error('Failed to load products', e);
-    }
-  }
-  document.addEventListener('DOMContentLoaded', loadProducts);
-</script>
+          </div>
+
+          <div class="col-6 col-lg-3">
+            <article class="card product-card h-100 border-0">
+              <div class="tw-h-48 tw-rounded-t-2xl tw-bg-gradient-to-br tw-from-amber-200 tw-to-orange-400 tw-flex tw-items-center tw-justify-center tw-text-7xl">🪑</div>
+              <div class="card-body d-flex flex-column">
+                <span class="badge rounded-pill text-bg-light align-self-start mb-2">Home</span>
+                <h3 class="h6 fw-bold">Linen Lounge Chair</h3>
+                <p class="text-warning small mb-2" aria-label="Rated 4.8 out of 5">★★★★★ <span class="text-secondary">4.8</span></p>
+                <div class="d-flex align-items-center justify-content-between mt-auto pt-2">
+                  <span class="h5 mb-0">$249</span>
+                  <a class="btn btn-brand btn-sm px-3" href="cart.html#added-2">Add to cart</a>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <div class="col-6 col-lg-3">
+            <article class="card product-card h-100 border-0">
+              <div class="tw-h-48 tw-rounded-t-2xl tw-bg-gradient-to-br tw-from-emerald-300 tw-to-teal-500 tw-flex tw-items-center tw-justify-center tw-text-7xl">🎒</div>
+              <div class="card-body d-flex flex-column">
+                <span class="badge rounded-pill text-bg-light align-self-start mb-2">Outdoor</span>
+                <h3 class="h6 fw-bold">Trailblazer Backpack</h3>
+                <p class="text-warning small mb-2" aria-label="Rated 4.8 out of 5">★★★★★ <span class="text-secondary">4.8</span></p>
+                <div class="d-flex align-items-center justify-content-between mt-auto pt-2">
+                  <span class="h5 mb-0">$89</span>
+                  <a class="btn btn-brand btn-sm px-3" href="cart.html#added-3">Add to cart</a>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <div class="col-6 col-lg-3">
+            <article class="card product-card h-100 border-0">
+              <div class="tw-h-48 tw-rounded-t-2xl tw-bg-gradient-to-br tw-from-rose-200 tw-to-pink-400 tw-flex tw-items-center tw-justify-center tw-text-7xl">☕</div>
+              <div class="card-body d-flex flex-column">
+                <span class="badge rounded-pill text-bg-light align-self-start mb-2">Kitchen</span>
+                <h3 class="h6 fw-bold">Ceramic Pour-Over Set</h3>
+                <p class="text-warning small mb-2" aria-label="Rated 4.8 out of 5">★★★★★ <span class="text-secondary">4.8</span></p>
+                <div class="d-flex align-items-center justify-content-between mt-auto pt-2">
+                  <span class="h5 mb-0">$54</span>
+                  <a class="btn btn-brand btn-sm px-3" href="cart.html#added-4">Add to cart</a>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <div class="col-6 col-lg-3">
+            <article class="card product-card h-100 border-0">
+              <div class="tw-h-48 tw-rounded-t-2xl tw-bg-gradient-to-br tw-from-sky-300 tw-to-indigo-500 tw-flex tw-items-center tw-justify-center tw-text-7xl">⌚</div>
+              <div class="card-body d-flex flex-column">
+                <span class="badge rounded-pill text-bg-light align-self-start mb-2">Tech</span>
+                <h3 class="h6 fw-bold">Chrono Smartwatch</h3>
+                <p class="text-warning small mb-2" aria-label="Rated 4.8 out of 5">★★★★★ <span class="text-secondary">4.8</span></p>
+                <div class="d-flex align-items-center justify-content-between mt-auto pt-2">
+                  <span class="h5 mb-0">$199</span>
+                  <a class="btn btn-brand btn-sm px-3" href="cart.html#added-5">Add to cart</a>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <div class="col-6 col-lg-3">
+            <article class="card product-card h-100 border-0">
+              <div class="tw-h-48 tw-rounded-t-2xl tw-bg-gradient-to-br tw-from-yellow-200 tw-to-red-400 tw-flex tw-items-center tw-justify-center tw-text-7xl">👟</div>
+              <div class="card-body d-flex flex-column">
+                <span class="badge rounded-pill text-bg-light align-self-start mb-2">Fashion</span>
+                <h3 class="h6 fw-bold">Sunset Sneakers</h3>
+                <p class="text-warning small mb-2" aria-label="Rated 4.8 out of 5">★★★★★ <span class="text-secondary">4.8</span></p>
+                <div class="d-flex align-items-center justify-content-between mt-auto pt-2">
+                  <span class="h5 mb-0">$119</span>
+                  <a class="btn btn-brand btn-sm px-3" href="cart.html#added-6">Add to cart</a>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <div class="col-6 col-lg-3">
+            <article class="card product-card h-100 border-0">
+              <div class="tw-h-48 tw-rounded-t-2xl tw-bg-gradient-to-br tw-from-lime-200 tw-to-green-500 tw-flex tw-items-center tw-justify-center tw-text-7xl">🪴</div>
+              <div class="card-body d-flex flex-column">
+                <span class="badge rounded-pill text-bg-light align-self-start mb-2">Home</span>
+                <h3 class="h6 fw-bold">Botanica Plant Trio</h3>
+                <p class="text-warning small mb-2" aria-label="Rated 4.8 out of 5">★★★★★ <span class="text-secondary">4.8</span></p>
+                <div class="d-flex align-items-center justify-content-between mt-auto pt-2">
+                  <span class="h5 mb-0">$39</span>
+                  <a class="btn btn-brand btn-sm px-3" href="cart.html#added-7">Add to cart</a>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <div class="col-6 col-lg-3">
+            <article class="card product-card h-100 border-0">
+              <div class="tw-h-48 tw-rounded-t-2xl tw-bg-gradient-to-br tw-from-violet-300 tw-to-fuchsia-500 tw-flex tw-items-center tw-justify-center tw-text-7xl">💡</div>
+              <div class="card-body d-flex flex-column">
+                <span class="badge rounded-pill text-bg-light align-self-start mb-2">Home</span>
+                <h3 class="h6 fw-bold">Lumen Desk Lamp</h3>
+                <p class="text-warning small mb-2" aria-label="Rated 4.8 out of 5">★★★★★ <span class="text-secondary">4.8</span></p>
+                <div class="d-flex align-items-center justify-content-between mt-auto pt-2">
+                  <span class="h5 mb-0">$45</span>
+                  <a class="btn btn-brand btn-sm px-3" href="cart.html#added-8">Add to cart</a>
+                </div>
+              </div>
+            </article>
+          </div>
         </div>
       </section>
 
