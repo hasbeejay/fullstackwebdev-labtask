@@ -1,4 +1,6 @@
 import { Module } from '@nestjs/common';
+import { APP_GUARD } from '@nestjs/core';
+import { RolesGuard } from './common/guards/roles.guard';
 import { ProductsController } from './products/products.controller';
 import { ProductsService } from './products/products.service';
 import { CartController } from './cart/cart.controller';
@@ -10,6 +12,12 @@ import { AuthService } from './auth/auth.service';
 
 @Module({
   controllers: [ProductsController, CartController, OrdersController, AuthController],
-  providers: [ProductsService, CartService, OrdersService, AuthService],
+  providers: [ProductsService, CartService, OrdersService, AuthService, {
+    provide: 'APP_GUARD',
+    useClass: RolesGuard,
+  }],
+  imports: [],
+  // Register the guard globally
+
 })
 export class AppModule {}
