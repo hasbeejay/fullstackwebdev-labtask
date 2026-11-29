@@ -19,24 +19,28 @@
           <li class="nav-item"><a class="nav-link" href="ecom.html#products">Shop</a></li>
           <li class="nav-item"><a class="nav-link" href="ecom.html#reviews">Reviews</a></li>
           <li class="nav-item">
-            <a class="nav-link" href="cart.html">Cart <span class="badge rounded-pill text-bg-dark">3</span></a>
+            <a class="nav-link" href="cart.html">Cart <span class="badge rounded-pill text-bg-dark cart-badge">0</span></a>
           </li>
-          <li class="nav-item"><a class="nav-link" href="login.html">Log in</a></li>
+          <li class="nav-item"><a class="nav-link active" href="login.html">Log in</a></li>
           <li class="nav-item ms-2"><a class="btn btn-brand btn-sm px-3" href="signup.html">Sign up</a></li>
+          <li class="nav-item ms-2">
+            <button type="button" id="theme-toggle" class="theme-toggle-btn" aria-label="Switch theme">🌙</button>
+          </li>
         </ul>
       </div>
     </nav>
+
     <main class="container py-5">
       <div class="row justify-content-center">
         <div class="col-lg-10">
-          <div class="auth-shell row g-0 overflow-hidden">
+          <div class="auth-shell row g-0 overflow-hidden border">
             <div class="col-md-5 auth-panel tw-bg-gradient-to-br tw-from-indigo-500 tw-to-blue-700 p-5 d-flex flex-column justify-content-end">
               <p class="display-6 fw-bold mb-2">Welcome back.</p>
               <p class="mb-0 opacity-75">Pick up your cart and orders right where you left them.</p>
             </div>
             <div class="col-md-7 bg-white p-4 p-md-5">
               <h1 class="h3 fw-bold mb-4">Log in</h1>
-              <form action="ecom.html" method="get">
+              <form id="login-form">
                 <div class="mb-3">
                   <label for="email" class="form-label">Email address</label>
                   <input type="email" class="form-control form-control-lg" id="email" name="email" placeholder="you@example.com" required>
@@ -57,12 +61,13 @@
         </div>
       </div>
     </main>
+
     <footer class="site-footer mt-5 py-5">
       <div class="container">
         <div class="row g-4">
           <div class="col-md-5">
             <p class="h5 mb-2">hasbeejay's Marketplace</p>
-            <p class="mb-0 opacity-75">Small-batch goods for desks, kitchens and trails, shipped in three days or less.</p>
+            <p class="mb-0 opacity-75">Small-batch goods for desks, kitchens and trails, backed by a complete NestJS request pipeline.</p>
           </div>
           <div class="col-6 col-md-3">
             <p class="fw-semibold mb-2">Shop</p>
@@ -82,8 +87,9 @@
           </div>
         </div>
         <hr class="border-light opacity-25 my-4">
-        <p class="small mb-0 opacity-75">&copy; 2026 hasbeejay's Marketplace. Built with Bootstrap and Tailwind CSS.</p>
+        <p class="small mb-0 opacity-75">&copy; 2026 hasbeejay's Marketplace. Built with Bootstrap, Tailwind CSS, and NestJS.</p>
       </div>
     </footer>
+    <script src="js/store.js"></script>
   </body>
 </html>

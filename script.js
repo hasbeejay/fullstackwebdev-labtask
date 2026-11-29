@@ -175,6 +175,24 @@ const LABS = [
     status: 'Completed',
     colors: ['#36cfc9', '#116466'],
   },
+  {
+    id: 9,
+    title: 'NestJS Request Pipeline & Refined E-Commerce Store',
+    description: 'Lab 9 enhances the e-commerce storefront with a complete NestJS request pipeline (Middleware, Guards, Interceptors, Pipes, and Exception Filters), expanded products and reviews, interactive cart/checkout, and light/dark mode switching.',
+    repo: 'https://github.com/hasbeejay/fullstackwebdev-labtask/tree/main/Lab%209%20Tasks',
+    objectives: [
+      'Implement the full NestJS request lifecycle: RequestLoggerMiddleware, AuthGuard with @Public(), TransformLoggingInterceptor, custom Pipes, and AllExceptionsFilter',
+      'Expand the backend with 12 curated products and a dedicated Reviews module with validation',
+      'Refine the storefront UI with category filters, live search, sorting, interactive cart & checkout, and persistent dark mode switching',
+      'Connect the storefront to the NestJS API with graceful offline demo fallback'
+    ],
+    outcome: 'A full-stack NestJS e-commerce application showcasing the complete request pipeline, standardized API envelopes, expanded catalog and reviews, and a polished dark-mode-enabled storefront.',
+    tech: ['NestJS', 'TypeScript', 'Middleware', 'Guards', 'Interceptors', 'Pipes', 'Exception Filters', 'Bootstrap', 'Tailwind CSS'],
+    liveUrl: 'Lab 9 Tasks/Ecom Store with Nest Pipeline/ecom.html',
+    date: '29/11/26',
+    status: 'Completed',
+    colors: ['#5b74ff', '#1e293b'],
+  },
 ];
 
 /* ==========================================================

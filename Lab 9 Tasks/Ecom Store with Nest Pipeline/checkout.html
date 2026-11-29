@@ -19,18 +19,22 @@
           <li class="nav-item"><a class="nav-link" href="ecom.html#products">Shop</a></li>
           <li class="nav-item"><a class="nav-link" href="ecom.html#reviews">Reviews</a></li>
           <li class="nav-item">
-            <a class="nav-link" href="cart.html">Cart <span class="badge rounded-pill text-bg-dark">3</span></a>
+            <a class="nav-link" href="cart.html">Cart <span class="badge rounded-pill text-bg-dark cart-badge">0</span></a>
           </li>
           <li class="nav-item"><a class="nav-link" href="login.html">Log in</a></li>
           <li class="nav-item ms-2"><a class="btn btn-brand btn-sm px-3" href="signup.html">Sign up</a></li>
+          <li class="nav-item ms-2">
+            <button type="button" id="theme-toggle" class="theme-toggle-btn" aria-label="Switch theme">🌙</button>
+          </li>
         </ul>
       </div>
     </nav>
+
     <main class="container py-5">
       <h1 class="section-title mb-4">Checkout</h1>
-      <form action="success.html" method="get" class="row g-4">
+      <form id="checkout-form" class="row g-4">
         <div class="col-lg-7">
-          <section class="bg-white rounded-4 p-4 shadow-sm mb-4">
+          <section class="bg-white rounded-4 p-4 shadow-sm border mb-4">
             <h2 class="h5 fw-bold mb-3">Shipping details</h2>
             <div class="row g-3">
               <div class="col-12">
@@ -60,7 +64,7 @@
             </div>
           </section>
 
-          <section class="bg-white rounded-4 p-4 shadow-sm">
+          <section class="bg-white rounded-4 p-4 shadow-sm border">
             <h2 class="h5 fw-bold mb-3">Payment</h2>
             <div class="form-check mb-2">
               <input class="form-check-input" type="radio" name="payment" id="pay-card" value="card" checked>
@@ -88,27 +92,13 @@
         </div>
 
         <div class="col-lg-5">
-          <aside class="summary-card bg-white rounded-4 p-4 shadow-sm">
+          <aside class="summary-card bg-white rounded-4 p-4 shadow-sm border">
             <h2 class="h5 fw-bold mb-3">Your order</h2>
-            <ul class="list-unstyled mb-3">          <li class="d-flex justify-content-between py-2 border-bottom">
-                <span>🎧 Aurora Wireless Headphones <span class="text-secondary">&times; 1</span></span>
-                <span>$129</span>
-              </li>
-
-              <li class="d-flex justify-content-between py-2 border-bottom">
-                <span>🎒 Trailblazer Backpack <span class="text-secondary">&times; 2</span></span>
-                <span>$178</span>
-              </li>
-
-              <li class="d-flex justify-content-between py-2 border-bottom">
-                <span>☕ Ceramic Pour-Over Set <span class="text-secondary">&times; 1</span></span>
-                <span>$54</span>
-              </li>
-            </ul>
+            <ul id="checkout-items" class="list-unstyled mb-3"></ul>
             <dl class="row mb-0">
-              <dt class="col-6 fw-normal text-secondary">Shipping</dt><dd class="col-6 text-end">Free</dd>
-              <dt class="col-6 fw-normal text-secondary">Tax (8%)</dt><dd class="col-6 text-end">$28.88</dd>
-              <dt class="col-6 pt-2">Total</dt><dd class="col-6 text-end pt-2 fw-bold">$389.88</dd>
+              <dt class="col-6 fw-normal text-secondary">Shipping</dt><dd id="co-shipping" class="col-6 text-end">Free</dd>
+              <dt class="col-6 fw-normal text-secondary">Tax (8%)</dt><dd id="co-tax" class="col-6 text-end">$0.00</dd>
+              <dt class="col-6 pt-2">Total</dt><dd id="co-total" class="col-6 text-end pt-2 fw-bold">$0.00</dd>
             </dl>
             <button type="submit" class="btn btn-brand btn-lg w-100 mt-4">Place order</button>
             <a class="btn btn-link w-100 mt-2" href="cart.html">Back to cart</a>
@@ -116,12 +106,13 @@
         </div>
       </form>
     </main>
+
     <footer class="site-footer mt-5 py-5">
       <div class="container">
         <div class="row g-4">
           <div class="col-md-5">
             <p class="h5 mb-2">hasbeejay's Marketplace</p>
-            <p class="mb-0 opacity-75">Small-batch goods for desks, kitchens and trails, shipped in three days or less.</p>
+            <p class="mb-0 opacity-75">Small-batch goods for desks, kitchens and trails, backed by a complete NestJS request pipeline.</p>
           </div>
           <div class="col-6 col-md-3">
             <p class="fw-semibold mb-2">Shop</p>
@@ -141,8 +132,9 @@
           </div>
         </div>
         <hr class="border-light opacity-25 my-4">
-        <p class="small mb-0 opacity-75">&copy; 2026 hasbeejay's Marketplace. Built with Bootstrap and Tailwind CSS.</p>
+        <p class="small mb-0 opacity-75">&copy; 2026 hasbeejay's Marketplace. Built with Bootstrap, Tailwind CSS, and NestJS.</p>
       </div>
     </footer>
+    <script src="js/store.js"></script>
   </body>
 </html>

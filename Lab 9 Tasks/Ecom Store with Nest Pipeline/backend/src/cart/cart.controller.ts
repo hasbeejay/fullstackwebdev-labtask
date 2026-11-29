@@ -1,4 +1,5 @@
-import { Body, Controller, Delete, Get, Param, ParseIntPipe, Post } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post } from '@nestjs/common';
+import { ParsePositiveIntPipe } from '../common/pipes/parse-positive-int.pipe';
 import { AddCartItemDto } from './cart.dto';
 import { CartService } from './cart.service';
 
@@ -7,22 +8,25 @@ export class CartController {
   constructor(private readonly cart: CartService) {}
 
   @Get()
-  getCart(@Param('userId', ParseIntPipe) userId: number) {
+  getCart(@Param('userId', ParsePositiveIntPipe) userId: number) {
     return this.cart.getCart(userId);
   }
 
   @Post('items')
-  addItem(@Param('userId', ParseIntPipe) userId: number, @Body() body: AddCartItemDto) {
+  addItem(@Param('userId', ParsePositiveIntPipe) userId: number, @Body() body: AddCartItemDto) {
     return this.cart.add(userId, body);
   }
 
   @Delete('items/:productId')
-  removeItem(@Param('userId', ParseIntPipe) userId: number, @Param('productId', ParseIntPipe) productId: number) {
+  removeItem(
+    @Param('userId', ParsePositiveIntPipe) userId: number,
+    @Param('productId', ParsePositiveIntPipe) productId: number,
+  ) {
     return this.cart.remove(userId, productId);
   }
 
   @Delete()
-  clear(@Param('userId', ParseIntPipe) userId: number) {
+  clear(@Param('userId', ParsePositiveIntPipe) userId: number) {
     return this.cart.clear(userId);
   }
 }
