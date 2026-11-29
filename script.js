@@ -175,6 +175,25 @@ const LABS = [
     status: 'Completed',
     colors: ['#36cfc9', '#116466'],
   },
+  {
+    id: 9,
+    title: 'NestJS E-Commerce Store with Full Request Pipeline',
+    description: 'Task 9 adds a complete request validation pipeline, DTOs, guards, and error handling to the NestJS e‑commerce backend, and connects the frontend to the API.',
+    repo: 'https://github.com/hasbeejay/fullstackwebdev-labtask/tree/main/Lab%209%20Tasks',
+    objectives: [
+      'Add global ValidationPipe and custom exception filter',
+      'Create DTOs for all request bodies (auth, cart, orders)',
+      'Implement role‑based guard placeholders',
+      'Connect frontend product grid to the Nest API',
+      'Add light/dark theme toggle and extra product data'
+    ],
+    outcome: 'A fully‑featured NestJS backend with request pipeline and a refreshed UI that supports dark mode and richer product information.',
+    tech: ['NestJS', 'TypeScript', 'class‑validator', 'Axios', 'CSS Variables'],
+    liveUrl: 'Lab 9 Tasks/Ecom Store with Nest Pipeline/ecom.html',
+    date: '',
+    status: 'In Progress',
+    colors: ['#ff7e5f', '#feb47b'],
+  },
 ];
 
 /* ==========================================================
@@ -182,7 +201,26 @@ const LABS = [
    ========================================================== */
 
 const $ = (sel, root = document) => root.querySelector(sel);
-const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+const $$ = (sel, root = document) => [...root.querySelectorAll(sel)  {
+    id: 9,
+    title: 'NestJS E-Commerce Store with Full Request Pipeline',
+    description: 'Task 9 adds a complete request validation pipeline, DTOs, guards, and error handling to the NestJS e‑commerce backend, and connects the frontend to the API.',
+    repo: 'https://github.com/hasbeejay/fullstackwebdev-labtask/tree/main/Lab%209%20Tasks',
+    objectives: [
+      'Add global ValidationPipe and custom exception filter',
+      'Create DTOs for all request bodies (auth, cart, orders)',
+      'Implement role‑based guard placeholders',
+      'Connect frontend product grid to the Nest API',
+      'Add light/dark theme toggle and extra product data'
+    ],
+    outcome: 'A fully‑featured NestJS backend with request pipeline and a refreshed UI that supports dark mode and richer product information.',
+    tech: ['NestJS', 'TypeScript', 'class‑validator', 'Axios', 'CSS Variables'],
+    liveUrl: 'Lab 9 Tasks/Ecom Store with Nest Pipeline/ecom.html',
+    date: '',
+    status: 'In Progress',
+    colors: ['#ff7e5f', '#feb47b'],
+  },
+];
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const esc = (value) =>
@@ -364,8 +402,46 @@ function renderLabs() {
 
 function taskHTML(lab) {
   const i = LABS.indexOf(lab);
-  const prev = LABS[i - 1];
-  const next = LABS[i + 1];
+  const prev = LABS[i - 1  {
+    id: 9,
+    title: 'NestJS E-Commerce Store with Full Request Pipeline',
+    description: 'Task 9 adds a complete request validation pipeline, DTOs, guards, and error handling to the NestJS e‑commerce backend, and connects the frontend to the API.',
+    repo: 'https://github.com/hasbeejay/fullstackwebdev-labtask/tree/main/Lab%209%20Tasks',
+    objectives: [
+      'Add global ValidationPipe and custom exception filter',
+      'Create DTOs for all request bodies (auth, cart, orders)',
+      'Implement role‑based guard placeholders',
+      'Connect frontend product grid to the Nest API',
+      'Add light/dark theme toggle and extra product data'
+    ],
+    outcome: 'A fully‑featured NestJS backend with request pipeline and a refreshed UI that supports dark mode and richer product information.',
+    tech: ['NestJS', 'TypeScript', 'class‑validator', 'Axios', 'CSS Variables'],
+    liveUrl: 'Lab 9 Tasks/Ecom Store with Nest Pipeline/ecom.html',
+    date: '',
+    status: 'In Progress',
+    colors: ['#ff7e5f', '#feb47b'],
+  },
+];
+  const next = LABS[i + 1  {
+    id: 9,
+    title: 'NestJS E-Commerce Store with Full Request Pipeline',
+    description: 'Task 9 adds a complete request validation pipeline, DTOs, guards, and error handling to the NestJS e‑commerce backend, and connects the frontend to the API.',
+    repo: 'https://github.com/hasbeejay/fullstackwebdev-labtask/tree/main/Lab%209%20Tasks',
+    objectives: [
+      'Add global ValidationPipe and custom exception filter',
+      'Create DTOs for all request bodies (auth, cart, orders)',
+      'Implement role‑based guard placeholders',
+      'Connect frontend product grid to the Nest API',
+      'Add light/dark theme toggle and extra product data'
+    ],
+    outcome: 'A fully‑featured NestJS backend with request pipeline and a refreshed UI that supports dark mode and richer product information.',
+    tech: ['NestJS', 'TypeScript', 'class‑validator', 'Axios', 'CSS Variables'],
+    liveUrl: 'Lab 9 Tasks/Ecom Store with Nest Pipeline/ecom.html',
+    date: '',
+    status: 'In Progress',
+    colors: ['#ff7e5f', '#feb47b'],
+  },
+];
 
   const objectives = lab.objectives
     .map((o) => `<li><span class="check-dot">${icon('i-check')}</span><span>${esc(o)}</span></li>`)
