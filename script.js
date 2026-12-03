@@ -193,6 +193,25 @@ const LABS = [
     status: 'Completed',
     colors: ['#5b74ff', '#1e293b'],
   },
+  {
+    id: 10,
+    title: 'PostgreSQL + TypeORM E-Commerce Store',
+    description: 'Lab 10 migrates the NestJS e-commerce backend from in-memory storage to PostgreSQL using TypeORM, with entities, relations, repositories, an idempotent data seeder, and a pgAdmin-ready schema.',
+    repo: 'https://github.com/hasbeejay/fullstackwebdev-labtask/tree/main/Lab%2010%20Tasks',
+    objectives: [
+      'Connect the NestJS application to PostgreSQL with @nestjs/typeorm and the pg driver',
+      'Model products, reviews, users, carts, orders, and order items as TypeORM entities with relations',
+      'Replace in-memory arrays and Maps with TypeORM repositories in every service',
+      'Seed the database with products, reviews, a demo user, and a sample order on first start',
+      'Inspect and query the generated tables in pgAdmin 4'
+    ],
+    outcome: 'A full-stack NestJS marketplace backed by PostgreSQL, with persistent carts and orders, relational reviews, automatic schema creation, sample data seeding, and a documented pgAdmin workflow.',
+    tech: ['NestJS', 'TypeScript', 'PostgreSQL', 'TypeORM', 'pgAdmin', 'pg'],
+    liveUrl: 'Lab 10 Tasks/Ecom Store with Postgrade SQL/ecom.html',
+    date: '03/12/26',
+    status: 'Completed',
+    colors: ['#336791', '#1e3a5f'],
+  },
 ];
 
 /* ==========================================================

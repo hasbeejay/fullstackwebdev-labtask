@@ -1,41 +1,86 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
-import { Cart, CartItem } from './cart.model';
+import { BadRequestException, Injectable } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { Product } from '../products/product.entity';
 import { ProductsService } from '../products/products.service';
+import { CartItem } from './cart-item.entity';
+import { AddCartItemDto } from './cart.dto';
+
+export interface CartView {
+  userId: number;
+  items: Array<{
+    productId: number;
+    quantity: number;
+    product: Product;
+    lineTotal: number;
+  }>;
+  total: number;
+}
 
 @Injectable()
 export class CartService {
-  private readonly carts = new Map<number, Cart>();
+  constructor(
+    @InjectRepository(CartItem)
+    private readonly cartItems: Repository<CartItem>,
+    private readonly products: ProductsService,
+  ) {}
 
-  constructor(private readonly products: ProductsService) {}
-
-  getCart(userId: number) {
-    const cart = this.carts.get(userId) ?? { userId, items: [] };
-    const items = cart.items.map((item) => {
-      const product = this.products.findOne(item.productId);
-      return { ...item, product, lineTotal: product.price * item.quantity };
+  async getCart(userId: number): Promise<CartView> {
+    const items = await this.cartItems.find({
+      where: { userId },
+      relations: { product: true },
+      order: { id: 'ASC' },
     });
-    return { userId, items, total: items.reduce((sum, item) => sum + item.lineTotal, 0) };
+
+    const views = items.map((item) => ({
+      productId: item.productId,
+      quantity: item.quantity,
+      product: item.product,
+      lineTotal: item.product.price * item.quantity,
+    }));
+
+    return {
+      userId,
+      items: views,
+      total: views.reduce((sum, item) => sum + item.lineTotal, 0),
+    };
   }
 
-  add(userId: number, item: CartItem) {
-    const product = this.products.findOne(item.productId);
-    if (item.quantity > product.stock) throw new NotFoundException('Requested quantity is unavailable');
-    const cart = this.carts.get(userId) ?? { userId, items: [] };
-    const current = cart.items.find((entry) => entry.productId === item.productId);
-    if (current) current.quantity += item.quantity;
-    else cart.items.push({ ...item });
-    this.carts.set(userId, cart);
+  async add(userId: number, input: AddCartItemDto): Promise<CartView> {
+    const product = await this.products.findOne(input.productId);
+    const existing = await this.cartItems.findOneBy({
+      userId,
+      productId: input.productId,
+    });
+
+    const quantity = (existing?.quantity ?? 0) + input.quantity;
+    if (quantity > product.stock) {
+      throw new BadRequestException('Requested quantity is unavailable');
+    }
+
+    if (existing) {
+      existing.quantity = quantity;
+      await this.cartItems.save(existing);
+    } else {
+      await this.cartItems.save(
+        this.cartItems.create({
+          userId,
+          productId: product.id,
+          quantity: input.quantity,
+        }),
+      );
+    }
+
     return this.getCart(userId);
   }
 
-  remove(userId: number, productId: number) {
-    const cart = this.carts.get(userId);
-    if (cart) cart.items = cart.items.filter((item) => item.productId !== productId);
+  async remove(userId: number, productId: number): Promise<CartView> {
+    await this.cartItems.delete({ userId, productId });
     return this.getCart(userId);
   }
 
-  clear(userId: number) {
-    this.carts.delete(userId);
+  async clear(userId: number): Promise<CartView> {
+    await this.cartItems.delete({ userId });
     return this.getCart(userId);
   }
 }

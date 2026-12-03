@@ -1,22 +1,40 @@
 import { ConflictException, Injectable, UnauthorizedException } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
 import { LoginDto, RegisterDto } from './auth.dto';
-import { User } from './user.model';
+import { User } from './user.entity';
 
 @Injectable()
 export class AuthService {
-  private readonly users: User[] = [];
+  constructor(
+    @InjectRepository(User)
+    private readonly users: Repository<User>,
+  ) {}
 
-  register(input: RegisterDto) {
+  async register(input: RegisterDto) {
     const email = input.email.toLowerCase();
-    if (this.users.some((user) => user.email === email)) throw new ConflictException('Email is already registered');
-    const user: User = { id: Date.now(), name: input.name.trim(), email, password: input.password, createdAt: new Date().toISOString() };
-    this.users.push(user);
+    const exists = await this.users.existsBy({ email });
+    if (exists) throw new ConflictException('Email is already registered');
+
+    const user = await this.users.save(
+      this.users.create({
+        name: input.name.trim(),
+        email,
+        password: input.password,
+      }),
+    );
+
     return this.publicUser(user);
   }
 
-  login(input: LoginDto) {
-    const user = this.users.find((entry) => entry.email === input.email.toLowerCase() && entry.password === input.password);
-    if (!user) throw new UnauthorizedException('Invalid email or password');
+  async login(input: LoginDto) {
+    const user = await this.users.findOneBy({
+      email: input.email.toLowerCase(),
+    });
+    if (!user || user.password !== input.password) {
+      throw new UnauthorizedException('Invalid email or password');
+    }
+
     return { user: this.publicUser(user), token: `demo-${user.id}` };
   }
 
