@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Cart | hasbeejay's Marketplace</title>
+    <link rel="stylesheet" href="css/bootstrap.min.css">
+    <link rel="stylesheet" href="css/tailwind.css">
+    <link rel="stylesheet" href="css/style.css">
+  </head>
+  <body id="top">
+    <nav class="navbar navbar-expand flex-wrap site-nav sticky-top py-3">
+      <div class="container">
+        <a class="navbar-brand brand" href="ecom.html">
+          <span class="brand-dot tw-inline-block tw-rounded-full"></span>hasbeejay's Marketplace
+        </a>
+        <ul class="navbar-nav ms-auto align-items-center gap-lg-1">
+          <li class="nav-item"><a class="nav-link" href="ecom.html">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="ecom.html#products">Shop</a></li>
+          <li class="nav-item"><a class="nav-link" href="ecom.html#reviews">Reviews</a></li>
+          <li class="nav-item">
+            <a class="nav-link active" href="cart.html">Cart <span class="badge rounded-pill text-bg-dark cart-badge">0</span></a>
+          </li>
+          <li class="nav-item"><a class="nav-link" href="login.html">Log in</a></li>
+          <li class="nav-item ms-2"><a class="btn btn-brand btn-sm px-3" href="signup.html">Sign up</a></li>
+          <li class="nav-item ms-2">
+            <button type="button" id="theme-toggle" class="theme-toggle-btn" aria-label="Switch theme">🌙</button>
+          </li>
+        </ul>
+      </div>
+    </nav>
+
+    <main class="container py-5">
+      <h1 class="section-title mb-4">Your cart</h1>
+      <div class="row g-4">
+        <div class="col-lg-8">
+          <div class="bg-white rounded-4 p-3 p-md-4 shadow-sm border">
+            <div class="d-none d-md-flex row g-3 small text-secondary pb-2 border-bottom">
+              <div class="col-md-6">Item</div>
+              <div class="col-md-2">Quantity</div>
+              <div class="col-md-2 text-end">Total</div>
+              <div class="col-md-2"></div>
+            </div>
+            <div id="cart-items-list"></div>
+            <div class="d-flex flex-wrap justify-content-between align-items-center pt-3 gap-2">
+              <a class="btn btn-outline-dark" href="ecom.html#products">&larr; Continue shopping</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-4">
+          <aside class="summary-card bg-white rounded-4 p-4 shadow-sm border">
+            <h2 class="h5 fw-bold mb-3">Order summary</h2>
+            <dl class="row mb-0">
+              <dt class="col-6 fw-normal text-secondary">Subtotal</dt><dd id="summary-subtotal" class="col-6 text-end">$0.00</dd>
+              <dt class="col-6 fw-normal text-secondary">Shipping</dt><dd id="summary-shipping" class="col-6 text-end">Free</dd>
+              <dt class="col-6 fw-normal text-secondary">Estimated tax (8%)</dt><dd id="summary-tax" class="col-6 text-end">$0.00</dd>
+              <dt class="col-6 pt-3 border-top">Total</dt><dd id="summary-total" class="col-6 text-end pt-3 border-top fw-bold h5 mb-0">$0.00</dd>
+            </dl>
+            <a class="btn btn-brand btn-lg w-100 mt-4" href="checkout.html">Proceed to checkout</a>
+            <p class="small text-secondary text-center mt-3 mb-0">Free returns within 30 days. Free shipping over $150.</p>
+          </aside>
+        </div>
+      </div>
+    </main>
+
+    <footer class="site-footer mt-5 py-5">
+      <div class="container">
+        <div class="row g-4">
+          <div class="col-md-5">
+            <p class="h5 mb-2">hasbeejay's Marketplace</p>
+            <p class="mb-0 opacity-75">Small-batch goods for desks, kitchens and trails, backed by a complete NestJS request pipeline.</p>
+          </div>
+          <div class="col-6 col-md-3">
+            <p class="fw-semibold mb-2">Shop</p>
+            <ul class="list-unstyled mb-0">
+              <li><a href="ecom.html#products">All products</a></li>
+              <li><a href="ecom.html#reviews">Customer reviews</a></li>
+              <li><a href="cart.html">Your cart</a></li>
+            </ul>
+          </div>
+          <div class="col-6 col-md-4">
+            <p class="fw-semibold mb-2">Account</p>
+            <ul class="list-unstyled mb-0">
+              <li><a href="login.html">Log in</a></li>
+              <li><a href="signup.html">Create an account</a></li>
+              <li><a href="checkout.html">Checkout</a></li>
+            </ul>
+          </div>
+        </div>
+        <hr class="border-light opacity-25 my-4">
+        <p class="small mb-0 opacity-75">&copy; 2026 hasbeejay's Marketplace. Built with Bootstrap, Tailwind CSS, and NestJS.</p>
+      </div>
+    </footer>
+    <script src="js/store.js"></script>
+  </body>
+</html>
