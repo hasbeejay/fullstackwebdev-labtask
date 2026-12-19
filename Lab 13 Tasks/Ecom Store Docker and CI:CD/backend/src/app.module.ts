@@ -15,6 +15,7 @@ import { AuthGuard } from './common/guards/auth.guard';
 import { TransformLoggingInterceptor } from './common/interceptors/transform-logging.interceptor';
 import { RequestLoggerMiddleware } from './common/middleware/request-logger.middleware';
 import { SeedService } from './database/seed.service';
+import { HealthController } from './health.controller';
 import { Order } from './orders/order.entity';
 import { OrderItem } from './orders/order-item.entity';
 import { OrdersController } from './orders/orders.controller';
@@ -66,6 +67,7 @@ import { ReviewsService } from './reviews/reviews.service';
     CartController,
     OrdersController,
     AuthController,
+    HealthController,
   ],
   providers: [
     ProductsService,
