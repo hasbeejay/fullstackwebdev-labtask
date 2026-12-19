@@ -110,10 +110,10 @@
 .review-card::before {
   content: '\201C';
   position: absolute;
-  top: 0.25rem;
-  right: 0.9rem;
+  top: 0.15rem;
+  right: 5.1rem;
   font-family: 'Fraunces Variable', Georgia, serif;
-  font-size: 5.2rem;
+  font-size: 5rem;
   font-weight: 600;
   line-height: 1;
   color: var(--accent-soft);

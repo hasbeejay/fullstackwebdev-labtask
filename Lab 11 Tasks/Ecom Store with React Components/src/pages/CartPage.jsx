@@ -29,6 +29,8 @@ export default function CartPage() {
     notify('Your bag is now empty.', 'info');
   };
 
+  const itemCount = cartLines.reduce((sum, line) => sum + line.quantity, 0);
+
   return (
     <section className="page-section">
       <div className="container">
@@ -84,8 +86,7 @@ export default function CartPage() {
                 <div>
                   <h2 className="panel-title">Your picks</h2>
                   <p className="panel-sub">
-                    {cartLines.reduce((sum, line) => sum + line.quantity, 0)}{' '}
-                    items ready to go
+                    {itemCount} {itemCount === 1 ? 'item' : 'items'} ready to go
                   </p>
                 </div>
                 <button

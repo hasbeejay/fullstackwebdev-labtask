@@ -675,12 +675,12 @@
 }
 
 .success-check {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   justify-content: center;
   width: 5rem;
   height: 5rem;
-  margin-bottom: 1.1rem;
+  margin: 0 auto 1.1rem;
   border-radius: 50%;
   background: linear-gradient(135deg, var(--mint) 0%, #2bc48a 100%);
   color: #fff;
@@ -863,13 +863,11 @@
 }
 
 .success-item-info strong {
-  overflow: hidden;
   color: var(--ink);
   font-size: 0.82rem;
   font-weight: 700;
   line-height: 1.4;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .success-item-info small {
