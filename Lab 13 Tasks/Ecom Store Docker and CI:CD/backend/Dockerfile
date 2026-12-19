@@ -22,6 +22,11 @@ ENV NODE_ENV=production \
     PORT=3000
 WORKDIR /app
 
+# Patch OS packages and drop npm/corepack, which are not needed at runtime.
+RUN apk upgrade --no-cache \
+    && rm -rf /usr/local/lib/node_modules /opt/yarn-v1.22.22 \
+       /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack /usr/local/bin/yarn /usr/local/bin/yarnpkg
+
 COPY --from=prod-deps --chown=node:node /app/node_modules ./node_modules
 COPY --from=build --chown=node:node /app/dist ./dist
 COPY --chown=node:node package.json ./

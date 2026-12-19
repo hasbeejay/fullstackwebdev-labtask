@@ -10,5 +10,4 @@ coverage
 backend
 README.md
 compose.yaml
-nginx
 Dockerfile

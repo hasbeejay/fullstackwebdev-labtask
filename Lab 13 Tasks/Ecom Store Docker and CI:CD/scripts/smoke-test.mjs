@@ -23,8 +23,8 @@ async function expectStatus(url, expected, options) {
   return response;
 }
 
-async function expectData(path, options) {
-  const response = await expectStatus(`${apiUrl}${path}`, 200, options);
+async function expectData(path, options, expected = 200) {
+  const response = await expectStatus(`${apiUrl}${path}`, expected, options);
   const body = await response.json();
   assert.equal(body.success, true, `API error from ${path}: ${JSON.stringify(body)}`);
   return body.data;
@@ -74,14 +74,18 @@ const reviews = await expectData('/api/reviews');
 assert.ok(Array.isArray(reviews) && reviews.length >= 6, 'seeded reviews are incomplete');
 pass('reviews are seeded');
 
-const login = await expectData('/api/auth/login', {
-  method: 'POST',
-  headers: { 'content-type': 'application/json' },
-  body: JSON.stringify({
-    email: 'demo@marketplace.test',
-    password: 'password123',
-  }),
-});
+const login = await expectData(
+  '/api/auth/login',
+  {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({
+      email: 'demo@marketplace.test',
+      password: 'password123',
+    }),
+  },
+  201,
+);
 assert.equal(login.user?.email, 'demo@marketplace.test');
 assert.match(login.token || '', /^demo-\d+$/);
 pass('demo login works');

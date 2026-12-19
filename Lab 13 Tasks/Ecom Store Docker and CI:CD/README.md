@@ -1,10 +1,13 @@
-# Lab 12 — Ecom Store with Axios
+# Lab 13 — Ecom Store with Docker & CI/CD
 
-A complete React single-page storefront for **hasbeejay's Marketplace**, built
-from the earlier HTML/CSS/JS lab into reusable components with a custom
-editorial design system. The React frontend is joined to the existing
-NestJS + PostgreSQL API in [`backend/`](backend/README.md) through **Axios**,
-and falls back to a full demo experience when the API is not running.
+A complete React single-page storefront for **hasbeejay's Marketplace**, joined
+to the existing NestJS + PostgreSQL API in [`backend/`](backend/README.md)
+through **Axios**, with a full demo fallback when the API is not running.
+
+Lab 13 packages the store as three containers (storefront, API, PostgreSQL),
+runs the browser's API calls through the storefront's Nginx proxy, and adds a
+GitHub Actions pipeline that builds, tests, scans, publishes, and deploys the
+images.
 
 ## Highlights
 
@@ -21,10 +24,163 @@ and falls back to a full demo experience when the API is not running.
   checkout-capable without a backend.
 - **Persistent state** — cart, theme, session, saved items, posted reviews and
   the last order survive reloads via `localStorage`.
+- **Docker deployment** — multi-stage images for the storefront and API, a
+  private PostgreSQL service, health checks and a security-hardened Compose
+  stack.
+- **CI/CD** — GitHub Actions builds both apps, runs API integration checks,
+  scans images and configuration, smoke-tests the containers, publishes
+  immutable images to GHCR and deploys them over SSH.
 
-## Quick start
+## Docker deployment
 
-From this folder (`Lab 12 Tasks/Ecom Store with Axios`):
+```text
+browser :8080 ──► frontend (Nginx, non-root :8080) ──/api/──► backend (NestJS, :3000) ──► db (PostgreSQL, :5432)
+```
+
+| Image / service | What it contains | Runtime hardening |
+| --- | --- | --- |
+| `ecom-frontend:local` (`Dockerfile`) | Vite production build served by `nginxinc/nginx-unprivileged` | Non-root UID 101, read-only filesystem, dropped capabilities, no host-published API or DB ports |
+| `ecom-backend:local` (`backend/Dockerfile`) | NestJS compiled to `dist/`, production-only `node_modules` | `node` user, read-only filesystem, dropped capabilities, graceful shutdown, `/api/health` checks PostgreSQL |
+| `db` (`postgres:17.12-alpine`) | PostgreSQL with a named data volume | Only attached to an internal Docker network |
+
+The frontend is built with `VITE_API_BASE_URL=/api`, so the browser always
+uses the same origin and Nginx proxies `/api/*` to `backend:3000`. The CSP in
+`nginx/default.conf` therefore only allows same-origin connections.
+
+### Run the stack locally
+
+```sh
+cd "Ecom Store Docker and CI:CD"
+cp .env.example .env                 # then replace POSTGRES_PASSWORD
+openssl rand -hex 24                 # optional: generate a suitable password
+docker compose up -d --build --wait
+docker compose ps
+npm run smoke
+```
+
+Open <http://localhost:8080>. Useful endpoints:
+
+| URL | Purpose |
+| --- | --- |
+| `http://localhost:8080/` | Storefront (hash-routed React app) |
+| `http://localhost:8080/cart.html` | Legacy redirect stub to `/#/cart` |
+| `http://localhost:8080/healthz` | Nginx container health |
+| `http://localhost:8080/api/health` | API and database readiness |
+| `http://localhost:8080/api/products` | Catalogue through the Nginx proxy |
+
+`npm run smoke` runs `scripts/smoke-test.mjs` against
+`http://localhost:8080`; override with `WEB_URL` / `API_URL` if needed. It
+checks the HTML and security headers, fingerprinted asset caching, legacy
+redirects, health, seeded catalogue and reviews, and demo login.
+
+Other commands:
+
+```sh
+docker compose logs -f backend    # follow API logs
+docker compose down               # stop the stack, keep database data
+docker compose down -v            # stop and delete the database volume
+```
+
+`APP_PORT` in `.env` changes the host port (default `8080`). To put the stack
+behind a TLS reverse proxy, bind it to loopback with e.g.
+`APP_PORT=127.0.0.1:8080`. `FRONTEND_IMAGE` and `BACKEND_IMAGE` in `.env` can
+point Compose at prebuilt registry tags; leave them unset to build locally.
+
+> `DB_SYNC=true` lets TypeORM create the lab schema on first boot. For a
+> long-lived production database, switch to migrations and set `DB_SYNC=false`.
+
+## CI/CD pipeline
+
+The workflow lives at the Git repository root in
+[`../.github/workflows/ci-cd.yml`](../.github/workflows/ci-cd.yml) because this
+folder is nested inside the repository.
+
+```text
+pull_request / push main / manual
+        │
+        ▼
+[frontend build]     [backend integration: PostgreSQL service + live API]
+        └──────────┬──────────┘
+                   ▼
+[build images] → [Trivy: images + Docker/Compose config] → [Compose smoke test]
+                   │
+                   ├─ pushes to main only → push :sha-<commit> and :latest to GHCR
+                   ▼
+[deploy production: main only, DEPLOY_ENABLED=true, production environment]
+  SSH → upload compose.yaml + .env → pull images → compose up --wait → smoke test
+```
+
+| Stage | What it does | Gate |
+| --- | --- | --- |
+| `frontend` | `npm ci`, production Vite build, verifies JS/CSS bundles and all legacy redirect pages in `dist/` | Fails on build or missing artifact |
+| `backend` | Starts PostgreSQL 17, builds NestJS, boots `dist/main.js`, checks health, seeded products/reviews and demo login | Fails if the API or database is unhealthy |
+| `images` | Builds both Docker images, runs Trivy against each image and the Docker/Compose config, starts the real Compose stack on port `18080`, runs the smoke test | Fails on HIGH/CRITICAL fixable vulnerabilities, unhealthy containers or a failed smoke check |
+| Publish | Only on `main`: logs in to GHCR with `GITHUB_TOKEN` and pushes both images | Runs after all checks above pass |
+| `deploy` | On `main` and when `DEPLOY_ENABLED=true`: uploads `compose.yaml` and a rendered `.env` to the server, pulls the immutable SHA tags, runs `docker compose up -d --wait`, then smoke-tests the public URL | Fails if health or smoke checks fail |
+
+Pull requests run every check but never push images or deploy. The workflow also
+supports manual runs (`workflow_dispatch`); pushes only happen from `main`.
+Images are named `ghcr.io/<lowercase-owner>/ecom-store-frontend` and
+`ghcr.io/<lowercase-owner>/ecom-store-backend`, tagged `sha-<full-commit>` and
+`latest`.
+
+### One-time GitHub and server setup
+
+1. Create a Linux deployment host with Docker Engine, the Docker Compose v2
+   plugin, and SSH access for a deploy user (that user must be able to run
+   `docker compose`).
+2. Add the public half of a dedicated deploy key to the server, then add these
+   **repository secrets** (Settings → Secrets and variables → Actions):
+
+   | Secret | Required | Description |
+   | --- | --- | --- |
+   | `DEPLOY_HOST` | yes | Server hostname or IP |
+   | `DEPLOY_USER` | yes | SSH user that can run Docker |
+   | `DEPLOY_SSH_KEY` | yes | Private key for that user |
+   | `POSTGRES_PASSWORD` | yes | Database password, using only `A-Z a-z 0-9 . _ ~ @ % + -` |
+   | `DEPLOY_KNOWN_HOSTS` | recommended | Output of `ssh-keyscan -p 22 -H your-server`; if omitted, the workflow uses trust-on-first-use |
+   | `DEPLOY_PORT` | no | SSH port, default `22` |
+
+3. Add these **repository variables** (same settings page):
+
+   | Variable | Required | Description |
+   | --- | --- | --- |
+   | `DEPLOY_ENABLED` | yes | Set to `true` to enable the deploy job; otherwise it is skipped |
+   | `APP_URL` | yes for deploy | Public URL smoke-tested after deployment, e.g. `https://shop.example.com` |
+   | `DEPLOY_PATH` | no | Directory on the server, default `/opt/ecom-store` |
+   | `APP_PORT` | no | Host port mapping for Nginx, default `80` (or e.g. `127.0.0.1:8080` behind a TLS proxy) |
+   | `POSTGRES_DB` | no | Database name, default `ecom_store` |
+   | `POSTGRES_USER` | no | Database user, default `ecom` |
+
+4. Create a `production` environment under Settings → Environments. Add
+   required reviewers there if deployments need manual approval. The workflow
+   exposes `APP_URL` as the environment link.
+5. Push to `main`, or run **E-Commerce CI/CD → Run workflow**, and confirm the
+   `deploy` job passes its final smoke test. The first run creates the GHCR
+   packages; no package pre-creation is needed.
+
+The deploy host stores only `compose.yaml` and a mode-`600` `.env` in
+`DEPLOY_PATH`; the database lives in the `ecom-store_db_data` Docker volume and
+survives redeployments. The workflow logs out of GHCR after pulling. For TLS,
+terminate HTTPS at a reverse proxy on the host and forward to `APP_PORT`.
+
+### Roll back
+
+Each release is kept in GHCR under its immutable `sha-<commit>` tag. On the
+server, set `FRONTEND_IMAGE` and `BACKEND_IMAGE` in `${DEPLOY_PATH}/.env` to
+the previous release tags, then run:
+
+```sh
+docker compose pull && docker compose up -d --no-build --remove-orphans --wait
+docker compose ps
+```
+
+Database migrations are not automated, so roll back the schema separately if a
+release changed it.
+
+## Local development (without Docker)
+
+From this folder:
 
 ```sh
 npm install
@@ -39,8 +195,9 @@ Other frontend scripts:
 | Command | Description |
 | --- | --- |
 | `npm run dev` | Start the Vite dev server on port 5173 |
-| `npm run build` | Build the production bundle into `dist/` |
+| `npm run build` | Build into `dist/` and copy the legacy redirect pages |
 | `npm run preview` | Preview the production build on port 4173 |
+| `npm run smoke` | Run the end-to-end smoke check against the running Docker stack |
 
 > The build uses `base: './'`, so `dist/` can be served from any subfolder.
 
@@ -124,8 +281,8 @@ the legacy `.html` URLs redirect to the matching hash route.
 Legacy entry points (`ecom.html`, `cart.html`, `checkout.html`, `login.html`,
 `signup.html`, `success.html`) are now lightweight redirect stubs to the
 corresponding routes above. The Vite dev server serves them from the project
-root; if you publish the production `dist/` folder on its own, copy these
-stubs alongside `dist/index.html` so old URLs keep resolving.
+root, and `npm run build` copies them into `dist/` so old URLs keep resolving
+in previews and container deployments.
 
 ## Project structure
 
@@ -184,7 +341,15 @@ src/
     checkout.css           Checkout layout, form fields, payment options
   utils/
     order.js               Totals math, formatting, storage helpers
-backend/                   Existing NestJS + TypeORM + PostgreSQL API (Lab 10)
+backend/                   NestJS + TypeORM + PostgreSQL API
+  Dockerfile               Multi-stage production API image
+scripts/
+  copy-legacy-pages.mjs    Copies legacy redirect stubs into dist/
+  smoke-test.mjs           End-to-end storefront + API smoke checks
+nginx/default.conf         SPA serving, security headers, /api reverse proxy
+Dockerfile                 Multi-stage storefront image
+compose.yaml               Storefront + API + PostgreSQL stack
+.env.example               Compose environment template
 ```
 
 ## State and persistence

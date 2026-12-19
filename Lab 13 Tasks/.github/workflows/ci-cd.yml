@@ -136,9 +136,9 @@ jobs:
           const assert = require('node:assert/strict');
           const base = 'http://127.0.0.1:3000';
 
-          async function getData(path, options) {
+          async function getData(path, options, expected = 200) {
             const response = await fetch(`${base}${path}`, options);
-            assert.equal(response.status, 200, `${path} returned ${response.status}`);
+            assert.equal(response.status, expected, `${path} returned ${response.status}`);
             const body = await response.json();
             assert.equal(body.success, true, `${path} did not return a success envelope`);
             return body.data;
@@ -162,7 +162,7 @@ jobs:
                 email: 'demo@marketplace.test',
                 password: 'password123',
               }),
-            });
+            }, 201);
             assert.equal(login.user?.email, 'demo@marketplace.test');
             assert.match(login.token || '', /^demo-\d+$/);
 
@@ -235,7 +235,7 @@ jobs:
           cache-to: type=gha,mode=max,scope=backend
 
       - name: Scan storefront image for vulnerabilities
-        uses: aquasecurity/trivy-action@0.36.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: ${{ env.FRONTEND_IMAGE }}
           format: table
@@ -245,7 +245,7 @@ jobs:
           vuln-type: "os,library"
 
       - name: Scan API image for vulnerabilities
-        uses: aquasecurity/trivy-action@0.36.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: ${{ env.BACKEND_IMAGE }}
           format: table
@@ -255,7 +255,7 @@ jobs:
           vuln-type: "os,library"
 
       - name: Scan Docker and Compose configuration
-        uses: aquasecurity/trivy-action@0.36.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           scan-type: config
           scan-ref: "Ecom Store Docker and CI:CD"
@@ -353,6 +353,10 @@ jobs:
             echo "::error::APP_URL must start with http:// or https:// and contain no spaces"
             exit 1
           fi
+          if ! printf '%s' "${APP_PORT}" | grep -Eq '^[0-9]+([.][0-9]+)*:[0-9]+$|^[0-9]+$'; then
+            echo "::error::APP_PORT must be a port such as 80, 8080 or 127.0.0.1:8080"
+            exit 1
+          fi
           for name in POSTGRES_DB POSTGRES_USER POSTGRES_PASSWORD; do
             if ! printf '%s' "${!name}" | grep -Eq '^[A-Za-z0-9._~@%+-]+$'; then
               echo "::error::${name} contains characters that are unsafe in a Compose environment file"
@@ -400,14 +404,19 @@ jobs:
           scp "${scp_opts[@]}" "${RUNNER_TEMP}/deploy.env" "${target}:${DEPLOY_PATH}/.env"
           ssh "${ssh_opts[@]}" "${target}" "chmod 600 '${DEPLOY_PATH}/.env'"
 
-      - name: Pull release images on deployment host
-        id: pull
+      - name: Log in to GHCR on deployment host
+        id: login
         run: |
           set -euo pipefail
           target="${DEPLOY_USER}@${DEPLOY_HOST}"
           ssh_opts=(-i "${HOME}/.ssh/deploy_key" -p "${DEPLOY_PORT}" -o IdentitiesOnly=yes -o BatchMode=yes)
-
           printf '%s' "${GHCR_TOKEN}" | ssh "${ssh_opts[@]}" "${target}" "docker login '${REGISTRY}' -u '${GITHUB_ACTOR}' --password-stdin"
+
+      - name: Pull release images on deployment host
+        run: |
+          set -euo pipefail
+          target="${DEPLOY_USER}@${DEPLOY_HOST}"
+          ssh_opts=(-i "${HOME}/.ssh/deploy_key" -p "${DEPLOY_PORT}" -o IdentitiesOnly=yes -o BatchMode=yes)
           ssh "${ssh_opts[@]}" "${target}" "command -v docker >/dev/null && docker compose version >/dev/null && cd '${DEPLOY_PATH}' && docker compose pull --quiet"
 
       - name: Recreate containers and wait for health
@@ -419,7 +428,7 @@ jobs:
           ssh "${ssh_opts[@]}" "${target}" "cd '${DEPLOY_PATH}' && docker compose up -d --no-build --remove-orphans --wait --wait-timeout 240 && docker compose ps && docker image prune -f >/dev/null"
 
       - name: Log out of GHCR on deployment host
-        if: always() && steps.pull.outcome == 'success'
+        if: always() && steps.login.outcome == 'success'
         run: |
           target="${DEPLOY_USER}@${DEPLOY_HOST}"
           ssh -i "${HOME}/.ssh/deploy_key" -p "${DEPLOY_PORT}" -o IdentitiesOnly=yes -o BatchMode=yes \
