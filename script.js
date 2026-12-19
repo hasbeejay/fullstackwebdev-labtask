@@ -250,6 +250,25 @@ const LABS = [
     status: 'Completed',
     colors: ['#5a29e4', '#1e1b4b'],
   },
+  {
+    id: 13,
+    title: 'E-Commerce Store with Docker & CI/CD',
+    description: 'Lab 13 packages the React e-commerce storefront, NestJS API, and PostgreSQL database into Docker containers, serves the app and /api proxy through Nginx, and adds a GitHub Actions CI/CD pipeline that builds, tests, scans, publishes, and deploys the images.',
+    repo: 'https://github.com/hasbeejay/fullstackwebdev-labtask/tree/main/Lab%2013%20Tasks',
+    objectives: [
+      'Create multi-stage Dockerfiles for the React storefront (Nginx) and the NestJS backend',
+      'Run the storefront, API, and PostgreSQL as a hardened Docker Compose stack with health checks',
+      'Proxy /api requests through Nginx and serve the Vite production build with security headers',
+      'Add a GitHub Actions pipeline that builds, tests, scans with Trivy, and smoke-tests the containers',
+      'Publish immutable images to GHCR and deploy them over SSH on main'
+    ],
+    outcome: 'A containerised full-stack e-commerce store with a working Compose stack, Nginx API proxy, end-to-end smoke tests, and an automated CI/CD pipeline for building, scanning, publishing, and deploying images.',
+    tech: ['React', 'Axios', 'NestJS', 'PostgreSQL', 'Docker', 'Docker Compose', 'Nginx', 'GitHub Actions', 'Trivy', 'GHCR'],
+    liveUrl: 'Lab 13 Tasks/Ecom Store Docker and CI:CD/dist/index.html',
+    date: '20/12/26',
+    status: 'Completed',
+    colors: ['#2496ed', '#0db7ed'],
+  },
 ];
 
 /* ==========================================================
