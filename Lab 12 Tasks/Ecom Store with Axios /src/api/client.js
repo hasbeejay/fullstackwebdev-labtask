@@ -1,8 +1,23 @@
+import axios from 'axios';
+
 export const API_BASE =
   import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000/api';
 
 /**
- * Thin fetch wrapper for the NestJS API.
+ * Shared Axios instance for the NestJS + PostgreSQL API.
+ * - Base URL and 4-second timeout for every request.
+ * - JSON content type by default.
+ */
+export const api = axios.create({
+  baseURL: API_BASE,
+  timeout: 4000,
+  headers: {
+    'Content-Type': 'application/json',
+  },
+});
+
+/**
+ * Thin Axios wrapper for the NestJS API.
  * - Unwraps the `{ success, data, meta }` response envelope.
  * - Adds demo-friendly auth headers (`Bearer demo-<id>` + `x-user-id`).
  * - Throws errors with `isNetworkError` or `isApiError` flags so callers can
@@ -15,41 +30,29 @@ export async function apiRequest(path, options = {}) {
     user,
     signal,
     timeout = 4000,
+    headers,
   } = options;
-
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeout);
-  const forwardAbort = () => controller.abort();
-
-  if (signal) {
-    if (signal.aborted) controller.abort();
-    else signal.addEventListener('abort', forwardAbort, { once: true });
-  }
 
   const userId = user?.id ?? 1;
   const token = user?.token ?? `demo-${userId}`;
 
   try {
-    const response = await fetch(`${API_BASE}${path}`, {
+    const response = await api.request({
+      url: path,
       method,
-      signal: controller.signal,
+      data: body,
+      timeout,
+      signal,
       headers: {
-        'Content-Type': 'application/json',
         Authorization: `Bearer ${token}`,
         'x-user-id': String(userId),
-        ...(options.headers || {}),
+        ...(headers || {}),
       },
-      body: body !== undefined ? JSON.stringify(body) : undefined,
     });
 
-    let json = null;
-    try {
-      json = await response.json();
-    } catch {
-      json = null;
-    }
+    const json = response.data;
 
-    if (!response.ok || json?.success === false) {
+    if (json?.success === false) {
       const raw = json?.message;
       const message = Array.isArray(raw)
         ? raw.join(', ')
@@ -63,15 +66,32 @@ export async function apiRequest(path, options = {}) {
     return json?.data !== undefined ? json.data : json;
   } catch (error) {
     if (error?.isApiError) throw error;
-    const isAbort = error?.name === 'AbortError';
-    const wrapped = new Error(
-      isAbort ? 'The API request timed out.' : 'Could not reach the NestJS API.',
-    );
-    wrapped.isNetworkError = true;
-    wrapped.cause = error;
-    throw wrapped;
-  } finally {
-    clearTimeout(timer);
-    if (signal) signal.removeEventListener('abort', forwardAbort);
+
+    if (axios.isAxiosError(error)) {
+      if (error.response) {
+        const payload = error.response.data;
+        const raw = payload?.message;
+        const message = Array.isArray(raw)
+          ? raw.join(', ')
+          : raw || `Request failed (${error.response.status})`;
+        const apiError = new Error(message);
+        apiError.isApiError = true;
+        apiError.status = error.response.status;
+        throw apiError;
+      }
+
+      const timedOut =
+        error.code === 'ECONNABORTED' || error.code === 'ETIMEDOUT';
+      const networkError = new Error(
+        timedOut
+          ? 'The API request timed out.'
+          : 'Could not reach the NestJS API.',
+      );
+      networkError.isNetworkError = true;
+      networkError.cause = error;
+      throw networkError;
+    }
+
+    throw error;
   }
 }

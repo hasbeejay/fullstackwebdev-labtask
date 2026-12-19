@@ -1,10 +1,10 @@
-# Lab 11 — Ecom Store with React Components
+# Lab 12 — Ecom Store with Axios
 
-A complete React single-page storefront for **hasbeejay's Marketplace**, rebuilt
-from the earlier multi-page HTML/CSS/JS lab into reusable components with a
-custom editorial design system. It talks to the existing NestJS + PostgreSQL
-API in [`backend/`](backend/README.md) when it is running, and falls back to a
-full demo experience when it is not.
+A complete React single-page storefront for **hasbeejay's Marketplace**, built
+from the earlier HTML/CSS/JS lab into reusable components with a custom
+editorial design system. The React frontend is joined to the existing
+NestJS + PostgreSQL API in [`backend/`](backend/README.md) through **Axios**,
+and falls back to a full demo experience when the API is not running.
 
 ## Highlights
 
@@ -24,7 +24,7 @@ full demo experience when it is not.
 
 ## Quick start
 
-From this folder (`Lab 11 Tasks/Ecom Store with React Components`):
+From this folder (`Lab 12 Tasks/Ecom Store with Axios`):
 
 ```sh
 npm install
@@ -136,7 +136,7 @@ src/
   main.jsx                 Mounts <App /> inside <StoreProvider />
   App.jsx                  HashRouter route table
   api/
-    client.js              Fetch wrapper, envelope unwrapping, auth headers, error flags
+    client.js              Shared Axios instance, envelope unwrapping, auth headers, error flags
   components/
     Layout.jsx             Shared shell: Navbar + <Outlet /> + Footer + Toast + ScrollToTop
     Navbar.jsx             Sticky navigation, section links, cart badge, theme toggle, account menu
@@ -223,15 +223,16 @@ Stored values use versioned `localStorage` keys:
 
 ## API integration
 
-`src/api/client.js` wraps `fetch` for `http://localhost:3000/api` (or
-`VITE_API_BASE_URL`). It:
+`src/api/client.js` creates a shared **Axios** instance (`axios.create`) for
+`http://localhost:3000/api` (or `VITE_API_BASE_URL`) and wraps it in
+`apiRequest(path, options)`. It:
 
 1. unwraps the NestJS `{ success, data, meta }` response envelope,
 2. sends `Authorization: Bearer demo-<id>` and `x-user-id` headers so demo
    sessions work without a real JWT,
-3. aborts requests after 4 seconds,
-4. tags failures as `isNetworkError` (fall back to demo data) or `isApiError`
-   (show the backend's message).
+3. applies a 4-second Axios timeout,
+4. tags failures as `isNetworkError` (no response / timeout — fall back to demo
+   data) or `isApiError` (response received — show the backend's message).
 
 Endpoints used by the storefront:
 
@@ -269,7 +270,17 @@ endpoint reference, seeded sample data and pgAdmin queries.
   filters, keyboard-dismissable quick view, focus-visible rings and live
   status/toast messaging.
 
-## What changed from the previous lab
+## What changed in Lab 12
+
+- Replaced the browser `fetch` wrapper with **Axios** (`axios.create` instance,
+  request config, timeout and Axios error handling) so every catalogue, review,
+  auth, cart and order call from the React frontend goes through Axios to the
+  NestJS + PostgreSQL backend.
+- Kept the typed/enveloped API contract, demo fallback and all existing
+  components unchanged.
+- Updated docs and package metadata for Lab 12.
+
+## Earlier changes from Lab 11
 
 - Replaced the separate `ecom.html`, `cart.html`, `checkout.html`, `login.html`,
   `signup.html` and `success.html` pages with one React SPA and shared layout.

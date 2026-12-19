@@ -212,6 +212,44 @@ const LABS = [
     status: 'Completed',
     colors: ['#336791', '#1e3a5f'],
   },
+  {
+    id: 11,
+    title: 'React Components E-Commerce Store',
+    description: 'Lab 11 rebuilds the e-commerce storefront as a complete React 19 single-page application using Vite 8 and React Router 7, featuring reusable UI components, shared context state, an editorial light/dark design system, and integration with the NestJS + PostgreSQL API with graceful offline demo fallback.',
+    repo: 'https://github.com/hasbeejay/fullstackwebdev-labtask/tree/main/Lab%2011%20Tasks',
+    objectives: [
+      'Rebuild the multi-page storefront as a React SPA using Vite and HashRouter',
+      'Design reusable components for product cards, quick view modal, reviews, cart items, order summary, and auth shell',
+      'Manage shared catalogue, cart, favorites, auth, theme, and toast state via StoreContext with localStorage persistence',
+      'Integrate the frontend with the NestJS + PostgreSQL API with clear live/demo status indicators and offline fallback',
+      'Build a responsive editorial design system with light/dark themes and self-hosted Manrope and Fraunces typography'
+    ],
+    outcome: 'A complete React single-page e-commerce storefront with reusable components, persistent state, live NestJS + PostgreSQL integration, offline demo mode, and a production Vite build.',
+    tech: ['React', 'Vite', 'React Router', 'Context API', 'NestJS', 'PostgreSQL'],
+    liveUrl: 'Lab 11 Tasks/Ecom Store with React Components/dist/index.html',
+    date: '19/12/26',
+    status: 'Completed',
+    colors: ['#5b4bff', '#ff7a59'],
+  },
+  {
+    id: 12,
+    title: 'React & Axios E-Commerce Store',
+    description: 'Lab 12 upgrades the React e-commerce storefront API layer by replacing the native fetch wrapper with a shared Axios client configured with base URL, request timeouts, auth headers, response-envelope unwrapping, and unified network/API error handling against the NestJS + PostgreSQL backend.',
+    repo: 'https://github.com/hasbeejay/fullstackwebdev-labtask/tree/main/Lab%2012%20Tasks',
+    objectives: [
+      'Replace the native fetch wrapper in src/api/client.js with a shared axios.create instance',
+      'Configure request timeouts, Authorization Bearer tokens, and x-user-id headers for API requests',
+      'Unwrap the NestJS { success, data, meta } response envelope consistently across all endpoints',
+      'Classify Axios failures into network/timeout errors (demo fallback) and API errors (backend messages)',
+      'Connect catalogue, reviews, authentication, cart sync, and order checkout calls through Axios'
+    ],
+    outcome: 'A full-stack React + Axios storefront seamlessly integrated with the NestJS + PostgreSQL API, featuring robust error classification, offline demo fallback, and an updated production build.',
+    tech: ['React', 'Axios', 'Vite', 'React Router', 'NestJS', 'PostgreSQL'],
+    liveUrl: 'Lab 12 Tasks/Ecom Store with Axios /dist/index.html',
+    date: '19/12/26',
+    status: 'Completed',
+    colors: ['#5a29e4', '#1e1b4b'],
+  },
 ];
 
 /* ==========================================================
