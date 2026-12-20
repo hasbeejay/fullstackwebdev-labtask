@@ -253,7 +253,7 @@ const LABS = [
   {
     id: 13,
     title: 'E-Commerce Store with Docker & CI/CD',
-    description: 'Lab 13 packages the React e-commerce storefront, NestJS API, and PostgreSQL database into Docker containers, serves the app and /api proxy through Nginx, and adds a GitHub Actions CI/CD pipeline that builds, tests, scans, publishes, and deploys the images.',
+    description: 'Lab 13 deploys the React e-commerce store, NestJS API, and PostgreSQL database as Docker images and designs a complete CI/CD pipeline that builds, tests, scans, publishes, and deploys the e-commerce store application, with Nginx serving the app and proxying /api requests.',
     repo: 'https://github.com/hasbeejay/fullstackwebdev-labtask/tree/main/Lab%2013%20Tasks',
     objectives: [
       'Create multi-stage Dockerfiles for the React storefront (Nginx) and the NestJS backend',
