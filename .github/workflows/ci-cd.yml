@@ -5,11 +5,13 @@ on:
     branches: [main]
     paths:
       - "Lab 13 Tasks/Ecom Store Docker and CI:CD/**"
+      - "Lab 13 Tasks/Dockerfile.cloud*"
       - ".github/workflows/ci-cd.yml"
   pull_request:
     branches: [main]
     paths:
       - "Lab 13 Tasks/Ecom Store Docker and CI:CD/**"
+      - "Lab 13 Tasks/Dockerfile.cloud*"
       - ".github/workflows/ci-cd.yml"
   workflow_dispatch:
 
@@ -272,7 +274,9 @@ jobs:
           API_URL: http://127.0.0.1:18080
         run: |
           set -euo pipefail
+          docker build -f ../Dockerfile.cloud -t lab13-cloud:ci ..
           cleanup() {
+            docker rm -f lab13-cloud-ci >/dev/null 2>&1 || true
             docker compose down -v --remove-orphans || true
           }
           trap cleanup EXIT
@@ -287,6 +291,18 @@ jobs:
             docker compose logs --no-color
             exit 1
           fi
+
+          docker run -d --name lab13-cloud-ci --network ecom-store_backend \
+            -e DATABASE_URL="postgres://ecom:${POSTGRES_PASSWORD}@db:5432/ecom_store" \
+            -e DB_SYNC=false lab13-cloud:ci
+          for attempt in $(seq 1 30); do
+            if docker exec lab13-cloud-ci node -e "fetch('http://127.0.0.1:10000/api/health').then(r => process.exit(r.ok ? 0 : 1))" 2>/dev/null; then
+              break
+            fi
+            sleep 2
+          done
+          docker exec -i -e WEB_URL=http://127.0.0.1:10000 lab13-cloud-ci \
+            node --input-type=module < scripts/smoke-test.mjs
 
       - name: Log in to GitHub Container Registry
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'

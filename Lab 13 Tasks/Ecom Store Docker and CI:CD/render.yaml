@@ -11,7 +11,7 @@ services:
     region: singapore
     plan: free
     branch: main
-    rootDir: "Lab 13 Tasks/Ecom Store Docker and CI:CD"
+    rootDir: "Lab 13 Tasks"
     dockerfilePath: ./Dockerfile.cloud
     dockerContext: .
     healthCheckPath: /api/health

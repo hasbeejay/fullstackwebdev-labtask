@@ -1,0 +1,10 @@
+**
+!Ecom Store Docker and CI:CD/package*.json
+!Ecom Store Docker and CI:CD/*.html
+!Ecom Store Docker and CI:CD/vite.config.js
+!Ecom Store Docker and CI:CD/scripts/**
+!Ecom Store Docker and CI:CD/src/**
+!Ecom Store Docker and CI:CD/backend/package*.json
+!Ecom Store Docker and CI:CD/backend/tsconfig.json
+!Ecom Store Docker and CI:CD/backend/src/**
+**/.env*
