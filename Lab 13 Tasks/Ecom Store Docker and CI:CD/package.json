@@ -5,9 +5,9 @@
   "type": "module",
   "description": "hasbeejay's Marketplace — Lab 12 React storefront connected to the NestJS + PostgreSQL e-commerce API with Axios",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build && node scripts/copy-legacy-pages.mjs",
-    "preview": "vite preview",
+    "dev": "node ./node_modules/vite/bin/vite.js",
+    "build": "node ./node_modules/vite/bin/vite.js build && node scripts/copy-legacy-pages.mjs",
+    "preview": "node ./node_modules/vite/bin/vite.js preview",
     "smoke": "node scripts/smoke-test.mjs"
   },
   "dependencies": {

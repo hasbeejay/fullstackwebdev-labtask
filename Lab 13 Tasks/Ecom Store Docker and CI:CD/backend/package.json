@@ -3,9 +3,9 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "start": "nest start",
-    "start:dev": "nest start --watch",
-    "build": "nest build",
+    "start": "node ./node_modules/@nestjs/cli/bin/nest.js start",
+    "start:dev": "node ./node_modules/@nestjs/cli/bin/nest.js start --watch",
+    "build": "node ./node_modules/@nestjs/cli/bin/nest.js build",
     "db:setup": "bash scripts/setup-postgres.sh setup",
     "db:start": "bash scripts/setup-postgres.sh start",
     "db:stop": "bash scripts/setup-postgres.sh stop",
