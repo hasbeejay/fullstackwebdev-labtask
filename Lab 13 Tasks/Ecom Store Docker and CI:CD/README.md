@@ -9,6 +9,10 @@ runs the browser's API calls through the storefront's Nginx proxy, and adds a
 GitHub Actions pipeline that builds, tests, scans, publishes, and deploys the
 images.
 
+[Open the deployed lab](https://hasbeejay-ecom-store-app.alternatefutures.ai/)
+or [check PostgreSQL health](https://hasbeejay-ecom-store-app.alternatefutures.ai/api/health).
+The Alternate Futures demo is budget-limited. Use only the shared demo credentials.
+
 ## Highlights
 
 - **React 19 + Vite 8 + React Router 7** (hash routing, no server rewrites needed).
@@ -123,7 +127,12 @@ WEB_URL=http://127.0.0.1:10000 node "Ecom Store Docker and CI:CD/scripts/smoke-t
 docker stop lab13-demo
 ```
 
-For a new release, confirm available budget first. The production job runs
+For a new release, confirm available budget first. From Lab 13 Tasks, run
+`./release-lab13.sh sha256:<digest>` with the cloud digest from a successful
+run and an authenticated Alternate Futures CLI. This replaces the active
+demo and can reset its data. Use the public URL above for read-only checks.
+
+For the optional GitHub-hosted deployment path, use the following controls. The production job runs
 only from Run workflow on main with LAB13_SERVICE_ID set. It requires the
 LAB13_AF_TOKEN secret, LAB13_PUBLIC_URL variable (origin without trailing slash)
 and anonymous pull access to the combined image. It resolves the SHA tag to a

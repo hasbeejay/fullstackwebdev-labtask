@@ -42,7 +42,13 @@ const html = await home.text();
 assert.match(html, /hasbeejay's Marketplace/i, 'storefront title is missing');
 assert.match(html, /<div id="root"><\/div>/, 'React mount point is missing');
 assert.equal(home.headers.get('x-content-type-options'), 'nosniff');
-assert.equal(home.headers.get('x-frame-options'), 'DENY');
+const framing = home.headers.get('x-frame-options');
+if (new URL(webUrl).hostname.endsWith('-app.alternatefutures.ai') && framing === 'SAMEORIGIN') {
+  // The edge rewrites X-Frame-Options. Require the stricter CSP on the public URL.
+  assert.match(home.headers.get('content-security-policy') || '', /(?:^|;)\s*frame-ancestors 'none'\s*(?:;|$)/);
+} else {
+  assert.equal(framing, 'DENY');
+}
 assert.match(home.headers.get('content-security-policy') || '', /default-src 'self'/);
 pass('storefront HTML and security headers');
 
