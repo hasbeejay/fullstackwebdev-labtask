@@ -8,3 +8,4 @@
 !Ecom Store Docker and CI:CD/backend/tsconfig.json
 !Ecom Store Docker and CI:CD/backend/src/**
 **/.env*
+!cloud-start.sh

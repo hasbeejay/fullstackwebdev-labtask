@@ -17,12 +17,13 @@ RUN npm run build && npm prune --omit=dev --no-audit --no-fund
 
 FROM node:24.24-alpine
 WORKDIR /app
-RUN apk upgrade --no-cache && rm -rf /usr/local/lib/node_modules
+RUN apk add --no-cache postgresql17 postgresql17-client && apk upgrade --no-cache && rm -rf /usr/local/lib/node_modules
 ENV NODE_ENV=production PUBLIC_DEMO=true PORT=10000
 COPY --from=api /api/node_modules ./node_modules
 COPY --from=api /api/dist ./dist
 COPY --from=web /web/dist ./public
+COPY cloud-start.sh ./
 USER node
 EXPOSE 10000
 HEALTHCHECK CMD node -e "fetch('http://127.0.0.1:'+process.env.PORT+'/api/health').then(r=>process.exit(r.ok?0:1))"
-CMD ["node","dist/main.js"]
+CMD ["sh","cloud-start.sh"]

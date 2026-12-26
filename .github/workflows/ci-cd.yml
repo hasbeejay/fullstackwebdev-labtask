@@ -6,12 +6,14 @@ on:
     paths:
       - "Lab 13 Tasks/Ecom Store Docker and CI:CD/**"
       - "Lab 13 Tasks/Dockerfile.cloud*"
+      - "Lab 13 Tasks/cloud-start.sh"
       - ".github/workflows/ci-cd.yml"
   pull_request:
     branches: [main]
     paths:
       - "Lab 13 Tasks/Ecom Store Docker and CI:CD/**"
       - "Lab 13 Tasks/Dockerfile.cloud*"
+      - "Lab 13 Tasks/cloud-start.sh"
       - ".github/workflows/ci-cd.yml"
   workflow_dispatch:
 
@@ -274,7 +276,7 @@ jobs:
           API_URL: http://127.0.0.1:18080
         run: |
           set -euo pipefail
-          docker build -f ../Dockerfile.cloud -t lab13-cloud:ci ..
+          docker build --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" --label "org.opencontainers.image.revision=$GITHUB_SHA" -f ../Dockerfile.cloud -t lab13-cloud:ci ..
           cleanup() {
             docker rm -f lab13-cloud-ci >/dev/null 2>&1 || true
             docker compose down -v --remove-orphans || true
@@ -292,9 +294,7 @@ jobs:
             exit 1
           fi
 
-          docker run -d --name lab13-cloud-ci --network ecom-store_backend \
-            -e DATABASE_URL="postgres://ecom:${POSTGRES_PASSWORD}@db:5432/ecom_store" \
-            -e DB_SYNC=false lab13-cloud:ci
+          docker run -d --name lab13-cloud-ci --memory 256m --cpus 0.1 lab13-cloud:ci
           for attempt in $(seq 1 30); do
             if docker exec lab13-cloud-ci node -e "fetch('http://127.0.0.1:10000/api/health').then(r => process.exit(r.ok ? 0 : 1))" 2>/dev/null; then
               break
@@ -319,140 +319,39 @@ jobs:
           docker push --all-tags "${FRONTEND_REPO}"
           docker push --all-tags "${BACKEND_REPO}"
 
+          image="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/hasbeejay-ecom-store"
+          docker tag lab13-cloud:ci "$image:sha-$GITHUB_SHA"
+          docker tag lab13-cloud:ci "$image:latest"
+          docker push --all-tags "$image"
+          docker inspect --format='{{index .RepoDigests 0}}' lab13-cloud:ci >> "$GITHUB_STEP_SUMMARY"
+
   deploy:
-    name: Deploy production
+    name: Release to Alternate Futures
+    needs: images
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && vars.LAB13_SERVICE_ID != ''
     runs-on: ubuntu-latest
-    needs: [images]
-    if: >-
-      github.event_name != 'pull_request' &&
-      github.ref == 'refs/heads/main' &&
-      vars.DEPLOY_ENABLED == 'true'
-    environment:
-      name: production
-      url: ${{ vars.APP_URL }}
+    environment: production
+    timeout-minutes: 20
     permissions:
       contents: read
-      packages: read
-    env:
-      DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
-      DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
-      DEPLOY_PORT: ${{ secrets.DEPLOY_PORT || '22' }}
-      DEPLOY_PATH: ${{ vars.DEPLOY_PATH || '/opt/ecom-store' }}
-      DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
-      DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
-      POSTGRES_DB: ${{ vars.POSTGRES_DB || 'ecom_store' }}
-      POSTGRES_USER: ${{ vars.POSTGRES_USER || 'ecom' }}
-      POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
-      APP_PORT: ${{ vars.APP_PORT || '80' }}
-      APP_URL: ${{ vars.APP_URL }}
-      GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      FRONTEND_IMAGE: ${{ needs.images.outputs.frontend_image }}
-      BACKEND_IMAGE: ${{ needs.images.outputs.backend_image }}
     steps:
-      - name: Check out repository
-        uses: actions/checkout@v7.0.1
-
-      - name: Validate deployment configuration
-        run: |
-          set -euo pipefail
-          for name in DEPLOY_HOST DEPLOY_USER DEPLOY_SSH_KEY POSTGRES_PASSWORD APP_URL; do
-            if [ -z "${!name:-}" ]; then
-              echo "::error::Missing deployment configuration: ${name}"
-              exit 1
-            fi
-          done
-          if ! printf '%s' "${DEPLOY_PATH}" | grep -Eq '^/[A-Za-z0-9._/-]+$'; then
-            echo "::error::DEPLOY_PATH must be a simple absolute path"
-            exit 1
-          fi
-          if ! printf '%s' "${APP_URL}" | grep -Eq '^https?://[^[:space:]]+$'; then
-            echo "::error::APP_URL must start with http:// or https:// and contain no spaces"
-            exit 1
-          fi
-          if ! printf '%s' "${APP_PORT}" | grep -Eq '^[0-9]+([.][0-9]+)*:[0-9]+$|^[0-9]+$'; then
-            echo "::error::APP_PORT must be a port such as 80, 8080 or 127.0.0.1:8080"
-            exit 1
-          fi
-          for name in POSTGRES_DB POSTGRES_USER POSTGRES_PASSWORD; do
-            if ! printf '%s' "${!name}" | grep -Eq '^[A-Za-z0-9._~@%+-]+$'; then
-              echo "::error::${name} contains characters that are unsafe in a Compose environment file"
-              exit 1
-            fi
-          done
-
-      - name: Configure SSH
-        run: |
-          set -euo pipefail
-          install -d -m 700 "${HOME}/.ssh"
-          umask 077
-          printf '%s\n' "${DEPLOY_SSH_KEY}" > "${HOME}/.ssh/deploy_key"
-          chmod 600 "${HOME}/.ssh/deploy_key"
-          if [ -n "${DEPLOY_KNOWN_HOSTS:-}" ]; then
-            printf '%s\n' "${DEPLOY_KNOWN_HOSTS}" > "${HOME}/.ssh/known_hosts"
-          else
-            ssh-keyscan -p "${DEPLOY_PORT}" -H "${DEPLOY_HOST}" > "${HOME}/.ssh/known_hosts"
-          fi
-          chmod 600 "${HOME}/.ssh/known_hosts"
-
-      - name: Render deployment environment
-        run: |
-          set -euo pipefail
-          umask 077
-          cat > "${RUNNER_TEMP}/deploy.env" <<EOF
-          POSTGRES_DB=${POSTGRES_DB}
-          POSTGRES_USER=${POSTGRES_USER}
-          POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
-          DB_SYNC=true
-          APP_PORT=${APP_PORT}
-          FRONTEND_IMAGE=${FRONTEND_IMAGE}
-          BACKEND_IMAGE=${BACKEND_IMAGE}
-          EOF
-
-      - name: Upload release files
-        run: |
-          set -euo pipefail
-          target="${DEPLOY_USER}@${DEPLOY_HOST}"
-          ssh_opts=(-i "${HOME}/.ssh/deploy_key" -p "${DEPLOY_PORT}" -o IdentitiesOnly=yes -o BatchMode=yes)
-          scp_opts=(-i "${HOME}/.ssh/deploy_key" -P "${DEPLOY_PORT}" -o IdentitiesOnly=yes -o BatchMode=yes)
-
-          ssh "${ssh_opts[@]}" "${target}" "mkdir -p '${DEPLOY_PATH}'"
-          scp "${scp_opts[@]}" "Lab 13 Tasks/Ecom Store Docker and CI:CD/compose.yaml" "${target}:${DEPLOY_PATH}/compose.yaml"
-          scp "${scp_opts[@]}" "${RUNNER_TEMP}/deploy.env" "${target}:${DEPLOY_PATH}/.env"
-          ssh "${ssh_opts[@]}" "${target}" "chmod 600 '${DEPLOY_PATH}/.env'"
-
-      - name: Log in to GHCR on deployment host
-        id: login
-        run: |
-          set -euo pipefail
-          target="${DEPLOY_USER}@${DEPLOY_HOST}"
-          ssh_opts=(-i "${HOME}/.ssh/deploy_key" -p "${DEPLOY_PORT}" -o IdentitiesOnly=yes -o BatchMode=yes)
-          printf '%s' "${GHCR_TOKEN}" | ssh "${ssh_opts[@]}" "${target}" "docker login '${REGISTRY}' -u '${GITHUB_ACTOR}' --password-stdin"
-
-      - name: Pull release images on deployment host
-        run: |
-          set -euo pipefail
-          target="${DEPLOY_USER}@${DEPLOY_HOST}"
-          ssh_opts=(-i "${HOME}/.ssh/deploy_key" -p "${DEPLOY_PORT}" -o IdentitiesOnly=yes -o BatchMode=yes)
-          ssh "${ssh_opts[@]}" "${target}" "command -v docker >/dev/null && docker compose version >/dev/null && cd '${DEPLOY_PATH}' && docker compose pull --quiet"
-
-      - name: Recreate containers and wait for health
-        run: |
-          set -euo pipefail
-          target="${DEPLOY_USER}@${DEPLOY_HOST}"
-          ssh_opts=(-i "${HOME}/.ssh/deploy_key" -p "${DEPLOY_PORT}" -o IdentitiesOnly=yes -o BatchMode=yes)
-
-          ssh "${ssh_opts[@]}" "${target}" "cd '${DEPLOY_PATH}' && docker compose up -d --no-build --remove-orphans --wait --wait-timeout 240 && docker compose ps && docker image prune -f >/dev/null"
-
-      - name: Log out of GHCR on deployment host
-        if: always() && steps.login.outcome == 'success'
-        run: |
-          target="${DEPLOY_USER}@${DEPLOY_HOST}"
-          ssh -i "${HOME}/.ssh/deploy_key" -p "${DEPLOY_PORT}" -o IdentitiesOnly=yes -o BatchMode=yes \
-            "${target}" "docker logout '${REGISTRY}' >/dev/null 2>&1 || true"
-
-      - name: Smoke test the deployed store
-        working-directory: "Lab 13 Tasks/Ecom Store Docker and CI:CD"
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: "24"
+      - run: npm install -g @alternatefutures/acc@1.10.1 --no-audit --no-fund
+      - name: Release tested revision to labtasks
         env:
-          WEB_URL: ${{ vars.APP_URL }}
-          API_URL: ${{ vars.APP_URL }}
-        run: node scripts/smoke-test.mjs
+          AF_TOKEN: ${{ secrets.LAB13_AF_TOKEN }}
+          SERVICE_ID: ${{ vars.LAB13_SERVICE_ID }}
+          WEB_URL: ${{ vars.LAB13_PUBLIC_URL }}
+        working-directory: "Lab 13 Tasks/Ecom Store Docker and CI:CD"
+        run: |
+          set -euo pipefail
+          test -n "$AF_TOKEN" && test -n "$WEB_URL" || exit 1
+          image="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/hasbeejay-ecom-store:sha-$GITHUB_SHA"
+          docker pull "$image"
+          ref=$(docker inspect --format='{{index .RepoDigests 0}}' "$image")
+          acc services -p labtasks deploy "$SERVICE_ID" --image "$ref" --cpu 0.1 --memory 256Mi --storage 1Gi --no-gpu --budget-total 1 -y
+          curl -fsS --retry 18 --retry-all-errors --retry-delay 10 "$WEB_URL/api/health"
+          node scripts/smoke-test.mjs
