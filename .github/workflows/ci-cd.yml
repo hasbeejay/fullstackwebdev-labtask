@@ -319,11 +319,12 @@ jobs:
           docker push --all-tags "${FRONTEND_REPO}"
           docker push --all-tags "${BACKEND_REPO}"
 
-          image="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/hasbeejay-ecom-store"
-          docker tag lab13-cloud:ci "$image:sha-$GITHUB_SHA"
-          docker tag lab13-cloud:ci "$image:latest"
-          docker push --all-tags "$image"
-          docker inspect --format='{{index .RepoDigests 0}}' lab13-cloud:ci >> "$GITHUB_STEP_SUMMARY"
+          image="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/ecom-store-backend"
+          docker tag lab13-cloud:ci "$image:cloud-sha-$GITHUB_SHA"
+          docker tag lab13-cloud:ci "$image:cloud"
+          docker push "$image:cloud-sha-$GITHUB_SHA"
+          docker push "$image:cloud"
+          docker inspect --format='{{json .RepoDigests}}' "$image:cloud" >> "$GITHUB_STEP_SUMMARY"
 
   deploy:
     name: Release to Alternate Futures
@@ -349,7 +350,7 @@ jobs:
         run: |
           set -euo pipefail
           test -n "$AF_TOKEN" && test -n "$WEB_URL" || exit 1
-          image="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/hasbeejay-ecom-store:sha-$GITHUB_SHA"
+          image="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/ecom-store-backend:cloud-sha-$GITHUB_SHA"
           docker pull "$image"
           ref=$(docker inspect --format='{{index .RepoDigests 0}}' "$image")
           acc services -p labtasks deploy "$SERVICE_ID" --image "$ref" --cpu 0.1 --memory 256Mi --storage 1Gi --no-gpu --budget-total 1 -y

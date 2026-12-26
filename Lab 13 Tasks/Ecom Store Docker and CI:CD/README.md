@@ -29,7 +29,7 @@ images.
   stack.
 - **CI/CD** — GitHub Actions builds both apps, runs API integration checks,
   scans images and configuration, smoke-tests the containers, publishes
-  immutable images to GHCR and deploys them over SSH.
+  versioned images to GHCR and supports releases to Alternate Futures.
 
 ## Docker deployment
 
@@ -91,92 +91,46 @@ point Compose at prebuilt registry tags; leave them unset to build locally.
 
 ## CI/CD pipeline
 
-The workflow lives at the Git repository root in
-[`../../.github/workflows/ci-cd.yml`](../../.github/workflows/ci-cd.yml) because
-this folder is nested inside the repository.
+[GitHub Actions](../../.github/workflows/ci-cd.yml) builds React and tests the
+NestJS API with PostgreSQL 17 in parallel. Both jobs must pass before the image
+job builds the separate Nginx and API containers, scans them and the configuration
+with Trivy, and checks the Compose stack. It also builds the combined image
+and runs the same eight smoke checks under a 256 MiB and 0.1 CPU limit.
 
-```text
-pull_request / push main / manual
-        │
-        ▼
-[frontend build]     [backend integration: PostgreSQL service + live API]
-        └──────────┬──────────┘
-                   ▼
-[build images] → [Trivy: images + Docker/Compose config] → [Compose smoke test]
-                   │
-                   ├─ pushes to main only → push :sha-<commit> and :latest to GHCR
-                   ▼
-[deploy production: main only, DEPLOY_ENABLED=true, production environment]
-  SSH → upload compose.yaml + .env → pull images → compose up --wait → smoke test
-```
+Pull requests never publish. A passing main build publishes three GHCR images
+with latest and sha-<full commit> tags for the separate services under ghcr.io/hasbeejay/
 
-| Stage | What it does | Gate |
-| --- | --- | --- |
-| `frontend` | `npm ci`, production Vite build, verifies JS/CSS bundles and all legacy redirect pages in `dist/` | Fails on build or missing artifact |
-| `backend` | Starts PostgreSQL 17, builds NestJS, boots `dist/main.js`, checks health, seeded products/reviews and demo login | Fails if the API or database is unhealthy |
-| `images` | Builds both Docker images, runs Trivy against each image and the Docker/Compose config, starts the real Compose stack on port `18080`, runs the smoke test | Fails on HIGH/CRITICAL fixable vulnerabilities, unhealthy containers or a failed smoke check |
-| Publish | Only on `main`: logs in to GHCR with `GITHUB_TOKEN` and pushes both images | Runs after all checks above pass |
-| `deploy` | On `main` and when `DEPLOY_ENABLED=true`: uploads `compose.yaml` and a rendered `.env` to the server, pulls the immutable SHA tags, runs `docker compose up -d --wait`, then smoke-tests the public URL | Fails if health or smoke checks fail |
+- ecom-store-frontend
+- ecom-store-backend
+- ecom-store-backend:cloud and ecom-store-backend:cloud-sha-<full commit> for hasbeejay-ecom-store
 
-Pull requests run every check but never push images or deploy. The workflow also
-supports manual runs (`workflow_dispatch`); pushes only happen from `main`.
-Images are named `ghcr.io/<lowercase-owner>/ecom-store-frontend` and
-`ghcr.io/<lowercase-owner>/ecom-store-backend`, tagged `sha-<full-commit>` and
-`latest`.
+### Alternate Futures
 
-### One-time GitHub and server setup
+The combined [Dockerfile](../Dockerfile.cloud) uses one HTTP port (10000).
+NestJS serves the React build and API. [Startup](../cloud-start.sh) starts
+PostgreSQL on a private Unix socket unless DATABASE_URL is supplied.
+Demo registration is disabled and checkout substitutes a fictional address.
+The shared account and ephemeral database are for coursework only. Replacing
+the deployment resets data. Use the local Compose volume for persistence.
 
-1. Create a Linux deployment host with Docker Engine, the Docker Compose v2
-   plugin, and SSH access for a deploy user (that user must be able to run
-   `docker compose`).
-2. Add the public half of a dedicated deploy key to the server, then add these
-   **repository secrets** (Settings → Secrets and variables → Actions):
-
-   | Secret | Required | Description |
-   | --- | --- | --- |
-   | `DEPLOY_HOST` | yes | Server hostname or IP |
-   | `DEPLOY_USER` | yes | SSH user that can run Docker |
-   | `DEPLOY_SSH_KEY` | yes | Private key for that user |
-   | `POSTGRES_PASSWORD` | yes | Database password, using only `A-Z a-z 0-9 . _ ~ @ % + -` |
-   | `DEPLOY_KNOWN_HOSTS` | recommended | Output of `ssh-keyscan -p 22 -H your-server`; if omitted, the workflow uses trust-on-first-use |
-   | `DEPLOY_PORT` | no | SSH port, default `22` |
-
-3. Add these **repository variables** (same settings page):
-
-   | Variable | Required | Description |
-   | --- | --- | --- |
-   | `DEPLOY_ENABLED` | yes | Set to `true` to enable the deploy job; otherwise it is skipped |
-   | `APP_URL` | yes for deploy | Public URL smoke-tested after deployment, e.g. `https://shop.example.com` |
-   | `DEPLOY_PATH` | no | Directory on the server, default `/opt/ecom-store` |
-   | `APP_PORT` | no | Host port mapping for Nginx, default `80` (or e.g. `127.0.0.1:8080` behind a TLS proxy) |
-   | `POSTGRES_DB` | no | Database name, default `ecom_store` |
-   | `POSTGRES_USER` | no | Database user, default `ecom` |
-
-4. Create a `production` environment under Settings → Environments. Add
-   required reviewers there if deployments need manual approval. The workflow
-   exposes `APP_URL` as the environment link.
-5. Push to `main`, or run **E-Commerce CI/CD → Run workflow**, and confirm the
-   `deploy` job passes its final smoke test. The first run creates the GHCR
-   packages; no package pre-creation is needed.
-
-The deploy host stores only `compose.yaml` and a mode-`600` `.env` in
-`DEPLOY_PATH`; the database lives in the `ecom-store_db_data` Docker volume and
-survives redeployments. The workflow logs out of GHCR after pulling. For TLS,
-terminate HTTPS at a reverse proxy on the host and forward to `APP_PORT`.
-
-### Roll back
-
-Each release is kept in GHCR under its immutable `sha-<commit>` tag. On the
-server, set `FRONTEND_IMAGE` and `BACKEND_IMAGE` in `${DEPLOY_PATH}/.env` to
-the previous release tags, then run:
+From Lab 13 Tasks, build and test the combined image with Docker.
 
 ```sh
-docker compose pull && docker compose up -d --no-build --remove-orphans --wait
-docker compose ps
+docker build -f Dockerfile.cloud -t lab13-demo .
+docker run --rm -d --name lab13-demo -p 127.0.0.1:10000:10000 lab13-demo
+# Once /api/health is ready
+WEB_URL=http://127.0.0.1:10000 node "Ecom Store Docker and CI:CD/scripts/smoke-test.mjs"
+docker stop lab13-demo
 ```
 
-Database migrations are not automated, so roll back the schema separately if a
-release changed it.
+For a new release, confirm available budget first. The production job runs
+only from Run workflow on main with LAB13_SERVICE_ID set. It requires the
+LAB13_AF_TOKEN secret, LAB13_PUBLIC_URL variable (origin without trailing slash)
+and anonymous pull access to the combined image. It resolves the SHA tag to a
+digest, redeploys the labtasks service with a $1 deployment cap, and checks
+the public URL. A replacement can start a new billing period. Never rerun
+a release without checking total spend. For rollback, deploy the previous
+known good image digest within the remaining budget.
 
 ## Local development (without Docker)
 
