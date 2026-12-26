@@ -92,8 +92,8 @@ point Compose at prebuilt registry tags; leave them unset to build locally.
 ## CI/CD pipeline
 
 The workflow lives at the Git repository root in
-[`../.github/workflows/ci-cd.yml`](../.github/workflows/ci-cd.yml) because this
-folder is nested inside the repository.
+[`../../.github/workflows/ci-cd.yml`](../../.github/workflows/ci-cd.yml) because
+this folder is nested inside the repository.
 
 ```text
 pull_request / push main / manual

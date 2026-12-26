@@ -4,12 +4,12 @@ on:
   push:
     branches: [main]
     paths:
-      - "Ecom Store Docker and CI:CD/**"
+      - "Lab 13 Tasks/Ecom Store Docker and CI:CD/**"
       - ".github/workflows/ci-cd.yml"
   pull_request:
     branches: [main]
     paths:
-      - "Ecom Store Docker and CI:CD/**"
+      - "Lab 13 Tasks/Ecom Store Docker and CI:CD/**"
       - ".github/workflows/ci-cd.yml"
   workflow_dispatch:
 
@@ -22,7 +22,7 @@ concurrency:
 
 env:
   REGISTRY: ghcr.io
-  APP_DIR: "Ecom Store Docker and CI:CD"
+  APP_DIR: "Lab 13 Tasks/Ecom Store Docker and CI:CD"
 
 jobs:
   frontend:
@@ -30,7 +30,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: "Ecom Store Docker and CI:CD"
+        working-directory: "Lab 13 Tasks/Ecom Store Docker and CI:CD"
     steps:
       - name: Check out repository
         uses: actions/checkout@v7.0.1
@@ -40,7 +40,7 @@ jobs:
         with:
           node-version: "24"
           cache: npm
-          cache-dependency-path: "Ecom Store Docker and CI:CD/package-lock.json"
+          cache-dependency-path: "Lab 13 Tasks/Ecom Store Docker and CI:CD/package-lock.json"
 
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
@@ -65,7 +65,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: "Ecom Store Docker and CI:CD/backend"
+        working-directory: "Lab 13 Tasks/Ecom Store Docker and CI:CD/backend"
     services:
       postgres:
         image: postgres:17.12-alpine
@@ -98,7 +98,7 @@ jobs:
         with:
           node-version: "24"
           cache: npm
-          cache-dependency-path: "Ecom Store Docker and CI:CD/backend/package-lock.json"
+          cache-dependency-path: "Lab 13 Tasks/Ecom Store Docker and CI:CD/backend/package-lock.json"
 
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
@@ -207,8 +207,8 @@ jobs:
       - name: Build storefront image
         uses: docker/build-push-action@v7.4.0
         with:
-          context: "Ecom Store Docker and CI:CD"
-          file: "Ecom Store Docker and CI:CD/Dockerfile"
+          context: "Lab 13 Tasks/Ecom Store Docker and CI:CD"
+          file: "Lab 13 Tasks/Ecom Store Docker and CI:CD/Dockerfile"
           tags: |
             ${{ env.FRONTEND_IMAGE }}
             ${{ env.FRONTEND_LATEST }}
@@ -223,8 +223,8 @@ jobs:
       - name: Build API image
         uses: docker/build-push-action@v7.4.0
         with:
-          context: "Ecom Store Docker and CI:CD/backend"
-          file: "Ecom Store Docker and CI:CD/backend/Dockerfile"
+          context: "Lab 13 Tasks/Ecom Store Docker and CI:CD/backend"
+          file: "Lab 13 Tasks/Ecom Store Docker and CI:CD/backend/Dockerfile"
           tags: |
             ${{ env.BACKEND_IMAGE }}
             ${{ env.BACKEND_LATEST }}
@@ -258,13 +258,13 @@ jobs:
         uses: aquasecurity/trivy-action@v0.36.0
         with:
           scan-type: config
-          scan-ref: "Ecom Store Docker and CI:CD"
+          scan-ref: "Lab 13 Tasks/Ecom Store Docker and CI:CD"
           format: table
           exit-code: "1"
           severity: "CRITICAL,HIGH"
 
       - name: Smoke test the built images
-        working-directory: "Ecom Store Docker and CI:CD"
+        working-directory: "Lab 13 Tasks/Ecom Store Docker and CI:CD"
         env:
           POSTGRES_PASSWORD: ci_smoke_password
           APP_PORT: "18080"
@@ -400,7 +400,7 @@ jobs:
           scp_opts=(-i "${HOME}/.ssh/deploy_key" -P "${DEPLOY_PORT}" -o IdentitiesOnly=yes -o BatchMode=yes)
 
           ssh "${ssh_opts[@]}" "${target}" "mkdir -p '${DEPLOY_PATH}'"
-          scp "${scp_opts[@]}" "Ecom Store Docker and CI:CD/compose.yaml" "${target}:${DEPLOY_PATH}/compose.yaml"
+          scp "${scp_opts[@]}" "Lab 13 Tasks/Ecom Store Docker and CI:CD/compose.yaml" "${target}:${DEPLOY_PATH}/compose.yaml"
           scp "${scp_opts[@]}" "${RUNNER_TEMP}/deploy.env" "${target}:${DEPLOY_PATH}/.env"
           ssh "${ssh_opts[@]}" "${target}" "chmod 600 '${DEPLOY_PATH}/.env'"
 
@@ -435,7 +435,7 @@ jobs:
             "${target}" "docker logout '${REGISTRY}' >/dev/null 2>&1 || true"
 
       - name: Smoke test the deployed store
-        working-directory: "Ecom Store Docker and CI:CD"
+        working-directory: "Lab 13 Tasks/Ecom Store Docker and CI:CD"
         env:
           WEB_URL: ${{ vars.APP_URL }}
           API_URL: ${{ vars.APP_URL }}
