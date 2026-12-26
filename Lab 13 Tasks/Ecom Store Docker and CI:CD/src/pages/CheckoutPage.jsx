@@ -33,7 +33,11 @@ export default function CheckoutPage() {
   const navigate = useNavigate();
   const goToSection = useSectionNav();
 
-  const [form, setForm] = useState({
+  const demo = import.meta.env.VITE_PUBLIC_DEMO === 'true';
+  const [form, setForm] = useState(demo ? {
+    name: 'Demo Buyer', email: 'demo@marketplace.test', phone: '00000000000',
+    address: 'Test Street', city: 'Islamabad', zip: '44000', payment: 'cod',
+  } : {
     name: user?.name || '',
     email: user?.email || '',
     phone: '',
@@ -184,7 +188,13 @@ export default function CheckoutPage() {
             onSubmit={handleSubmit}
             noValidate
           >
-            <div className="checkout-main">
+            {demo ? (
+              <section className="panel checkout-panel">
+                <h2>Lab checkout</h2>
+                <p>This shared demo uses a fictional buyer and address. No payment or delivery will occur.</p>
+                {formError && <p role="alert">{formError}</p>}
+              </section>
+            ) : <div className="checkout-main">
               <section className="panel checkout-panel">
                 <div className="checkout-section-head">
                   <span className="step-badge">1</span>
@@ -428,7 +438,7 @@ export default function CheckoutPage() {
                   </div>
                 )}
               </section>
-            </div>
+            </div>}
 
             <OrderSummary
               lines={cartLines}

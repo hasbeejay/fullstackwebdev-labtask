@@ -39,6 +39,11 @@ export class OrdersService {
   ) {}
 
   async create(userId: number, input: CreateOrderDto): Promise<OrderView> {
+    if (process.env.PUBLIC_DEMO === 'true') {
+      input.customer = { name: 'Demo Buyer', email: 'demo@marketplace.test',
+        address: 'Test Street', city: 'Islamabad', zip: '44000' };
+      input.paymentMethod = 'cash-on-delivery';
+    }
     const cartItems = input.items?.length
       ? input.items
       : (await this.cart.getCart(userId)).items;

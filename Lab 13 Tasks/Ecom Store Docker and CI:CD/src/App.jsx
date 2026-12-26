@@ -17,7 +17,7 @@ export default function App() {
           <Route path="cart" element={<CartPage />} />
           <Route path="checkout" element={<CheckoutPage />} />
           <Route path="login" element={<LoginPage />} />
-          <Route path="signup" element={<SignupPage />} />
+          <Route path="signup" element={import.meta.env.VITE_PUBLIC_DEMO === 'true' ? <LoginPage /> : <SignupPage />} />
           <Route path="success" element={<SuccessPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>

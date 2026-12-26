@@ -1,0 +1,10 @@
+**
+!package*.json
+!*.html
+!vite.config.js
+!scripts/**
+!src/**
+!backend/package*.json
+!backend/tsconfig.json
+!backend/src/**
+**/.env*

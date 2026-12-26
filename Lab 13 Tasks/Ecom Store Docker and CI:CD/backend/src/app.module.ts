@@ -40,11 +40,13 @@ import { ReviewsService } from './reviews/reviews.service';
 
         return {
           type: 'postgres' as const,
-          host: config.get<string>('DB_HOST', 'localhost'),
-          port: Number(config.get<string>('DB_PORT', '5432')),
-          username: config.get<string>('DB_USER', 'postgres'),
-          password: config.get<string>('DB_PASSWORD', 'postgres'),
-          database: config.get<string>('DB_NAME', 'ecom_store'),
+          ...(config.get<string>('DATABASE_URL') ? { url: config.get<string>('DATABASE_URL') } : {
+            host: config.get<string>('DB_HOST', 'localhost'),
+            port: Number(config.get<string>('DB_PORT', '5432')),
+            username: config.get<string>('DB_USER', 'postgres'),
+            password: config.get<string>('DB_PASSWORD', 'postgres'),
+            database: config.get<string>('DB_NAME', 'ecom_store'),
+          }),
           autoLoadEntities: true,
           synchronize: config.get<string>('DB_SYNC', 'true') === 'true',
           logging,

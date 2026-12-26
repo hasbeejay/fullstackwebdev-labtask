@@ -1,4 +1,4 @@
-import { ConflictException, Injectable, UnauthorizedException } from '@nestjs/common';
+import { ForbiddenException, ConflictException, Injectable, UnauthorizedException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { LoginDto, RegisterDto } from './auth.dto';
@@ -12,6 +12,7 @@ export class AuthService {
   ) {}
 
   async register(input: RegisterDto) {
+    if (process.env.PUBLIC_DEMO === 'true') throw new ForbiddenException('Use demo login');
     const email = input.email.toLowerCase();
     const exists = await this.users.existsBy({ email });
     if (exists) throw new ConflictException('Email is already registered');

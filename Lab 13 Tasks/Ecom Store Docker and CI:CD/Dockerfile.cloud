@@ -1,0 +1,28 @@
+FROM node:24.24-alpine AS web
+WORKDIR /web
+COPY package*.json ./
+RUN npm ci --no-audit --no-fund
+COPY *.html vite.config.js ./
+COPY scripts scripts
+COPY src src
+RUN VITE_PUBLIC_DEMO=true VITE_API_BASE_URL=/api npm run build
+
+FROM node:24.24-alpine AS api
+WORKDIR /api
+COPY backend/package*.json ./
+RUN npm ci --no-audit --no-fund
+COPY backend/tsconfig.json ./
+COPY backend/src src
+RUN npm run build && npm prune --omit=dev --no-audit --no-fund
+
+FROM node:24.24-alpine
+WORKDIR /app
+RUN apk upgrade --no-cache && rm -rf /usr/local/lib/node_modules
+ENV NODE_ENV=production PUBLIC_DEMO=true PORT=10000
+COPY --from=api /api/node_modules ./node_modules
+COPY --from=api /api/dist ./dist
+COPY --from=web /web/dist ./public
+USER node
+EXPOSE 10000
+HEALTHCHECK CMD node -e "fetch('http://127.0.0.1:'+process.env.PORT+'/api/health').then(r=>process.exit(r.ok?0:1))"
+CMD ["node","dist/main.js"]

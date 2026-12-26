@@ -18,8 +18,9 @@ export default function LoginPage() {
   const location = useLocation();
   const from = location.state?.from || '/';
 
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const demo = import.meta.env.VITE_PUBLIC_DEMO === 'true';
+  const [email, setEmail] = useState(demo ? DEMO_EMAIL : '');
+  const [password, setPassword] = useState(demo ? DEMO_PASSWORD : '');
   const [remember, setRemember] = useState(true);
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -88,7 +89,7 @@ export default function LoginPage() {
             <input
               id="login-email"
               name="email"
-              type="email"
+              readOnly={demo} type="email"
               className="input input--icon"
               placeholder="you@example.com"
               value={email}
@@ -108,7 +109,7 @@ export default function LoginPage() {
             <input
               id="login-password"
               name="password"
-              type="password"
+              readOnly={demo} type="password"
               className="input input--icon"
               placeholder="At least 8 characters"
               value={password}
@@ -179,7 +180,7 @@ export default function LoginPage() {
       </div>
 
       <p className="auth-switch">
-        New to the marketplace? <Link to="/signup">Create an account</Link>
+        {demo ? 'Shared lab account. Use the prefilled credentials.' : <>New to the marketplace? <Link to="/signup">Create an account</Link></>}
       </p>
     </AuthShell>
   );
